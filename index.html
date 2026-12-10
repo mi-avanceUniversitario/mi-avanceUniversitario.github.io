@@ -167,9 +167,9 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;g
 /* ---------- Planes de estudio ---------- */
 const T=(names,h)=>names.map(n=>[n,h]);
 /* ---------- Ayudas para cargar planes publicados año por año (UADE) ---------- */
-const EXTRA_RX=/^(EXAMEN DE INGLÉS|PRÁCTICAS? PROFESIONAL(ES)?( SUPERVISADAS?)?)$/i; /* van aparte, no cuentan en el % */
+const EXTRA_RX=/^(EXAMEN DE INGLÉS|PRÁCTICAS? PROFESIONAL(ES)?( SUPERVISADAS?)?( (I|II|III))?(:.*)?)$/i; /* van aparte, no cuentan en el % */
 const TITLE_RX=/^(TÉCNICO|TECNICO|LICENCIADO|CONTADOR\/A|ABOGADO|INGENIERO|ASISTENTE UNIVERSITARIO|TÍTULO|ANALISTA|ARQUITECTO$)/i; /* títulos, no son materias */
-function tc(s){const small=new Set(['de','del','la','las','el','los','y','e','o','u','en','a','al','con','para','por']);
+function tc(s){const small=new Set(['de','del','la','las','el','los','y','e','o','u','en','a','al','con','para','por','sus']);
   const keep=/^(I|II|III|IV|V|VI|VII|IT|2D|3D|4\.0|AI|UX|XX)$/;
   return s.toLowerCase().split(' ').map((w,i)=>{const up=w.toUpperCase(),core=up.replace(/[(),:]/g,'');
     if(keep.test(core))return up;if(i>0&&small.has(w))return w;
@@ -183,7 +183,7 @@ function fromLines(txt){const ord=['1.er','2.º','3.er','4.º','5.º','6.º'],gr
       const o=it.match(/^OPTATIVA \((\d+) MATERIAS?\)$/i);
       if(o){for(let k=0;k<+o[1];k++)g.i.push(['Optativa '+(++opt)]);continue}
       g.i.push([tc(it)])}}
-  return{groups,extra}}
+  return{groups:groups.filter(g=>g.i.length),extra}}
 const U=(id,name,url,lines)=>({id,uni:'UADE',name,hours:false,src:'Plan publicado por UADE',url,...fromLines(lines)});
 const UADE_MAS=[
 U('uade-abogacia','Abogacía','https://www.uade.edu.ar/facultad-de-ciencias-juridicas-y-de-la-comunicacion/abogacia/plan-de-estudios/',`
@@ -552,6 +552,177 @@ const UBA_T3=[
  {t:'Electivas',i:[['Electivas u optativas (24 créditos)',384]]}],
  extra:T(['Prueba de nivel de inglés'])}
 ];
+/* ---------- Cuarta tanda: 10 de UADE y 10 de UBA ---------- */
+const UADE_T4=[
+U('uade-ing-electronica','Ingeniería Electrónica','https://www.uade.edu.ar/facultad-de-ingenieria-y-ciencias-exactas/ingenieria-electronica/plan-de-estudios/',`
+Año 1 C1: CÁLCULO I; QUÍMICA GENERAL; PENSAMIENTO CIENTÍFICO; ELEMENTOS DE ÁLGEBRA Y GEOMETRÍA; INTRODUCCIÓN A LA PROGRAMACIÓN
+Año 1 C2: CÁLCULO II; FÍSICA GENERAL; ÁLGEBRA; PROBABILIDAD Y ESTADÍSTICA; PROGRAMACIÓN AVANZADA
+Año 2 C1: CÁLCULO NUMÉRICO; ELECTRICIDAD Y MAGNETISMO; CÁLCULO DE VARIABLE COMPLEJA; ÓPTICA Y CALOR; ESTADÍSTICA AVANZADA; SISTEMAS DE REPRESENTACIÓN GRÁFICA
+Año 2 C2: FÍSICA MODERNA; ELECTROTECNIA; CAMPOS Y ONDAS ELECTROMAGNÉTICAS; DISEÑO ASISTIDO Y MANUFACTURA ADITIVA; ECONOMÍA GENERAL Y FINANZAS
+Año 3 C1: FUNDAMENTOS DE ELECTRÓNICA; TEORÍA DE REDES; MÁQUINAS ELÉCTRICAS; SISTEMAS MECATRÓNICOS Y ROBÓTICOS; HIGIENE, SEGURIDAD Y MEDIO AMBIENTE
+Año 3 C2: ELECTRÓNICA; SISTEMAS DE CONTROL; LABORATORIO DE ROBÓTICA Y AUTOMATIZACIÓN; ASPECTOS ÉTICOS Y LEGALES DE LA INGENIERÍA; LABORATORIO DE MEDICIONES ELÉCTRICAS Y ELECTRÓNICAS; TÉCNICO/A UNIVERSITARIO/A EN ELECTRÓNICA
+Año 4 C1: SISTEMAS DIGITALES I; SEÑALES Y SISTEMAS; ORGANIZACIÓN INDUSTRIAL; TECNOLOGÍAS AVANZADAS PARA SISTEMAS AUTOMATIZADOS; ELECTRÓNICA APLICADA
+Año 4 C2: SISTEMAS DIGITALES II; SEMINARIO I: TENDENCIAS TECNOLÓGICAS Y SUS APLICACIONES; PROCESAMIENTO DE SEÑALES; FUNDAMENTOS DE TELECOMUNICACIONES
+Año 5 C1: DISEÑO DE CIRCUITOS Y APLICACIONES I; ELECTRÓNICA DE POTENCIA; TECNOLOGÍAS DE LAS TELECOMUNICACIONES; SISTEMAS EMBEBIDOS
+Año 5 C2: DISEÑO DE CIRCUITOS Y APLICACIONES II; PROCESAMIENTO DE IMÁGENES Y VIDEO; SEMINARIO II: TÓPICOS AVANZADOS; DIRECCIÓN DE PROYECTOS; PRÁCTICA PROFESIONAL SUPERVISADA; EXAMEN DE INGLÉS
+Año 5 C1: PROYECTO FINAL DE INGENIERÍA ELECTRÓNICA; INGENIERO/A ELECTRÓNICO/A`),
+U('uade-ing-electromecanica','Ingeniería Electromecánica','https://www.uade.edu.ar/facultad-de-ingenieria-y-ciencias-exactas/ingenieria-electromecanica/plan-de-estudios/',`
+Año 1 C1: CÁLCULO I; QUÍMICA GENERAL; PENSAMIENTO CIENTÍFICO; ELEMENTOS DE ÁLGEBRA Y GEOMETRÍA; INTRODUCCIÓN A LA PROGRAMACIÓN
+Año 1 C2: CÁLCULO II; FÍSICA GENERAL; ÁLGEBRA; PROBABILIDAD Y ESTADÍSTICA; PROGRAMACIÓN AVANZADA
+Año 2 C1: CÁLCULO NUMÉRICO; ELECTRICIDAD Y MAGNETISMO; CÁLCULO DE VARIABLE COMPLEJA; ÓPTICA Y CALOR; ESTADÍSTICA AVANZADA; SISTEMAS DE REPRESENTACIÓN GRÁFICA
+Año 2 C2: FÍSICA MODERNA; ELECTROTECNIA; FÍSICA DEL CONTINUO; DISEÑO ASISTIDO Y MANUFACTURA ADITIVA; ECONOMÍA GENERAL Y FINANZAS
+Año 3 C1: FUNDAMENTOS DE ELECTRÓNICA; TEORÍA DE REDES; MÁQUINAS ELÉCTRICAS; SISTEMAS MECATRÓNICOS Y ROBÓTICOS; HIGIENE, SEGURIDAD Y MEDIO AMBIENTE
+Año 3 C2: ELECTRÓNICA; SISTEMAS DE CONTROL; LABORATORIO DE ROBÓTICA Y AUTOMATIZACIÓN; ASPECTOS ÉTICOS Y LEGALES DE LA INGENIERÍA; LABORATORIO DE MEDICIONES ELÉCTRICAS Y ELECTRÓNICAS; TÉCNICO/A UNIVERSITARIO/A EN TECNOLOGÍA ELECTROMECÁNICA
+Año 4 C1: ESTABILIDAD ESTRUCTURAL; MECÁNICA AVANZADA; ORGANIZACIÓN INDUSTRIAL; TECNOLOGÍAS AVANZADAS PARA SISTEMAS AUTOMATIZADOS; INSTALACIONES ELECTROMECÁNICAS
+Año 4 C2: CIENCIA DE MATERIALES; TERMODINÁMICA; MECÁNICA DEL SÓLIDO; MECÁNICA DE LOS FLUIDOS; OPTATIVA (1 MATERIA)
+Año 5 C1: SISTEMAS HIDRÁULICOS Y NEUMÁTICOS AVANZADOS; MÁQUINAS TÉRMICAS; GENERACIÓN Y DISTRIBUCIÓN ELÉCTRICA; TECNOLOGÍA MECÁNICA Y MECANISMOS I; OPTATIVA (1 MATERIA)
+Año 5 C2: SEMINARIO: TÓPICOS AVANZADOS Y TENDENCIAS TECNOLÓGICAS; TECNOLOGÍA MECÁNICA Y MECANISMOS II; MÁQUINAS HIDRÁULICAS Y CIRCUITOS TERMOHIDRÁULICOS; DIRECCIÓN DE PROYECTOS; PRÁCTICA PROFESIONAL SUPERVISADA; EXAMEN DE INGLÉS; OPTATIVA (1 MATERIA)
+Año 5 C1: PROYECTO FINAL DE INGENIERÍA ELECTROMECÁNICA; INGENIERO/A ELECTROMECÁNICO/A`),
+U('uade-ing-alimentos','Ingeniería en Alimentos','https://www.uade.edu.ar/facultad-de-ingenieria-y-ciencias-exactas/ingenieria-en-alimentos/plan-de-estudios/',`
+Año 1 C1: INTRODUCCIÓN A LA CIENCIA Y TECNOLOGÍA DE LOS ALIMENTOS; SISTEMAS DE REPRESENTACIÓN GRÁFICA; QUÍMICA GENERAL; CÁLCULO I; PENSAMIENTO CIENTÍFICO; BIOLOGÍA GENERAL
+Año 1 C2: MICROBIOLOGÍA GENERAL; CÁLCULO II; ÁLGEBRA Y GEOMETRÍA ANALÍTICA; FÍSICA I; QUÍMICA INORGÁNICA
+Año 2 C1: QUÍMICA ANALÍTICA; QUÍMICA ORGÁNICA; MICROBIOLOGÍA DE LOS ALIMENTOS; FÍSICA II; PROBABILIDAD Y ESTADÍSTICA
+Año 2 C2: TERMODINÁMICA; ANÁLISIS INSTRUMENTAL; LABORATORIO DE MICROBIOLOGÍA DE LOS ALIMENTOS; QUÍMICA BIOLÓGICA; INTRODUCCIÓN A LA PROGRAMACIÓN
+Año 3 C1: FENÓMENOS DE TRANSPORTE; LEGISLACIÓN ALIMENTARIA; LABORATORIO DE BROMATOLOGÍA; NUTRICIÓN Y TOXICOLOGÍA ALIMENTARIA; BROMATOLOGÍA; INNOVACIÓN Y DISEÑO DE ALIMENTOS; TÉCNICO/A UNIVERSITARIO/A EN CONTROL DE CALIDAD DE ALIMENTOS
+Año 3 C2: FISICOQUÍMICA; MICROBIOLOGÍA INDUSTRIAL DE LOS ALIMENTOS; CÁLCULO NUMÉRICO; MATERIALES Y TÉCNICAS DE ENVASADO; OPERACIONES UNITARIAS; ANÁLISIS SENSORIAL
+Año 4 C1: SEMINARIO I: TENDENCIAS E INNOVACIONES TECNOLÓGICAS; PROCESOS DE CONSERVACIÓN DE ALIMENTOS; TECNOLOGÍA DE CÁRNICOS; TECNOLOGÍA DE ALIMENTOS VEGETALES
+Año 4 C2: GESTIÓN DE CALIDAD E INOCUIDAD ALIMENTARIA; SERVICIOS GENERALES DE PLANTA; TECNOLOGÍA DE BEBIDAS; TECNOLOGÍA DE LÁCTEOS; TECNOLOGÍA DE CHOCOLATES Y GOLOSINAS
+Año 5 C1: COMUNICACIÓN Y MARKETING DE ALIMENTOS; PROGRAMACIÓN Y CONTROL DE LA PRODUCCIÓN; HIGIENE, SEGURIDAD Y MEDIO AMBIENTE; COSTOS INDUSTRIALES
+Año 5 C2: PROYECTOS INDUSTRIALES DE ALIMENTOS; ASPECTOS ÉTICOS Y LEGALES DE LA INGENIERÍA; ECONOMÍA GENERAL Y FINANZAS; SEMINARIO II: TÓPICOS DE AVANZADA; PRÁCTICA PROFESIONAL SUPERVISADA; EXAMEN DE INGLÉS
+Año 5 C1: PROYECTO FINAL DE INGENIERÍA EN ALIMENTOS; INGENIERO/A EN ALIMENTOS`),
+U('uade-nutricion','Licenciatura en Nutrición','https://www.uade.edu.ar/facultad-de-ciencias-de-la-salud/licenciatura-en-nutricion/plan-de-estudios/',`
+Año 1 C1: BIOLOGÍA GENERAL; COMUNICACIÓN DE LA NUTRICIÓN; BIOQUÍMICA DE LA NUTRICIÓN I; CULTURA DE LA ALIMENTACIÓN; SALUD PÚBLICA
+Año 1 C2: NUTRICIÓN I; PSICOLOGÍA DE LA ALIMENTACIÓN; ANATOMÍA E HISTOLOGÍA; ECONOMÍA Y PRODUCCIÓN ALIMENTARIA; PROCESAMIENTOS DE DATOS EN SALUD
+Año 2 C1: FISIOLOGÍA GENERAL; BROMATOLOGÍA; MICROBIOLOGÍA DE LOS ALIMENTOS; BIOQUÍMICA DE LA NUTRICIÓN II; TÉCNICA DIETÉTICA Y CULINARIA I
+Año 2 C2: NUTRICIÓN II; FISIOLOGÍA DIGESTIVA Y NEUROENDÓCRINA; NUTRICIÓN INFANTIL; EVALUACIÓN NUTRICIONAL; DISEÑO Y GESTIÓN DE POLÍTICAS ALIMENTARIAS
+Año 3 C1: FISIOPATOLOGÍA GENERAL; TÉCNICA DIETÉTICA Y CULINARIA II; GESTIÓN DE SERVICIOS ALIMENTARIOS; MARKETING EN NUTRICIÓN; LEGISLACIÓN ALIMENTARIA Y DEL EJERCICIO PROFESIONAL
+Año 3 C2: FISIOPATOLOGÍA ENDÓCRINO-DIGESTIVA; EDUCACIÓN ALIMENTARIA; NUTRICIÓN EN EL DEPORTE; METODOLOGÍA DE LA INVESTIGACIÓN EN SALUD; EMPRENDEDURISMO EN NUTRICIÓN; TÉCNICO/A UNIVERSITARIO/A EN ORIENTACIÓN NUTRICIONAL
+Año 4 C1: FISIOPATOLOGÍA Y TERAPÉUTICA NUTRICIONAL INFANTIL; TÉCNICA DIETOTERÁPICA I; TERAPÉUTICA GENERAL; INGLÉS; OPTATIVA (1 MATERIA)
+Año 4 C2: TÉCNICA DIETOTERÁPICA II; TERAPÉUTICA ENDÓCRINO-DIGESTIVA; FARMACOLOGÍA Y SUPLEMENTACIÓN EN SALUD Y DEPORTE; TRABAJO FINAL INTEGRADOR; OPTATIVA (1 MATERIA)
+Año 5 C1: PRÁCTICA PROFESIONAL SUPERVISADA I: NUTRICIÓN COMUNITARIA; PRÁCTICA PROFESIONAL SUPERVISADA II: NUTRICIÓN CLÍNICA Y ADMINISTRACIÓN DE SERVICIOS DE LA ALIMENTACIÓN; LICENCIADO/A EN NUTRICIÓN`),
+U('uade-gastronomia','Licenciatura en Gastronomía','https://www.uade.edu.ar/facultad-de-entretenimiento-hospitalidad-y-medios/licenciatura-en-gastronomia/plan-de-estudios/',`
+Año 1 C1: TÉCNICAS BÁSICAS DE COCINA; SERVICIO DE SALÓN Y TÉCNICAS DE VENTA; INOCUIDAD ALIMENTARIA; NUTRICIÓN; INTRODUCCIÓN A LA EMPRESA DE HOSPITALIDAD; LENGUAJE, LÓGICA Y ARGUMENTACIÓN
+Año 1 C2: TÉCNICAS BÁSICAS DE PASTELERÍA; ENOLOGÍA I; GESTIÓN CONTABLE DE LA EMPRESA DE HOSPITALIDAD; HISTORIA DE LA ALIMENTACIÓN; MATERIAS PRIMAS
+Año 2 C1: TÉCNICAS BÁSICAS DE CATERING Y PASTAS; TÉCNICAS BÁSICAS DE PANADERÍA; LIDERAZGO Y NEGOCIACIÓN; COSTOS Y FUNDAMENTOS IMPOSITIVOS PARA LA INDUSTRIA GASTRONÓMICA; CONSERVACIÓN AMBIENTAL Y RECICLAJE; MARKETING DE SERVICIOS PARA LA INDUSTRIA DE LA HOSPITALIDAD
+Año 2 C2: ENOLOGÍA II; TÉCNICAS AVANZADAS DE COCINA; GASTRONOMÍA EN EVENTOS; DISEÑO DEL ESPACIO GASTRONÓMICO; BROMATOLOGÍA Y ANÁLISIS SENSORIAL; ECONOMÍA APLICADA
+Año 3 C1: CHOCOLATERÍA Y BOMBONERÍA; COCINA ÉTNICA; GESTIÓN DE OPERACIONES GASTRONÓMICAS; ASPECTOS JURÍDICOS Y ÉTICOS DE LA GASTRONOMÍA; TECNOLOGÍA CULINARIA; OPTATIVA (1 MATERIA); TÉCNICO UNIVERSITARIO EN GASTRONOMÍA
+Año 3 C2: CHARCUTERIE, CONSERVAS Y FERMENTADOS; PANADERÍA SUPERIOR; PRÁCTICA PROFESIONAL SUPERVISADA; FINANZAS; GESTIÓN DE RECURSOS HUMANOS; OPTATIVA (1 MATERIA)
+Año 4 C1: PASTELERÍA SUPERIOR; BEBIDAS ESPIRITUOSAS; ESTÉTICA E ICONOGRAFÍA DE LA ALIMENTACIÓN; INTRODUCCIÓN AL DISEÑO DE ALIMENTOS; EMPRENDIMIENTOS GASTRONÓMICOS; OPTATIVA (1 MATERIA)
+Año 4 C2: COCTELERÍA Y GESTIÓN DE BARRA; NUEVAS TECNOLOGÍAS CULINARIAS; DIRECCIÓN ESTRATÉGICA; SOCIOLOGÍA DE LA ALIMENTACIÓN; TRABAJO INTEGRADOR FINAL; OPTATIVA (1 MATERIA); LICENCIADO EN GASTRONOMÍA`),
+U('uade-turismo','Licenciatura en Turismo y Hotelería','https://www.uade.edu.ar/facultad-de-entretenimiento-hospitalidad-y-medios/licenciatura-en-turismo-y-hoteleria/plan-de-estudios/',`
+Año 1 C1: FUNDAMENTOS DEL SISTEMA TURÍSTICO; HISTORIA DEL ARTE UNIVERSAL; INTRODUCCIÓN A LA EMPRESA DE LA HOSPITALIDAD; TALLER DE VIAJES I; DEPARTAMENTO DE FRONT OFFICE Y HOUSEKEEPING
+Año 1 C2: PORTUGUÉS I; HISTORIA DE ARGENTINA Y AMÉRICA LATINA; REDACCIÓN Y ORATORIA; ESPACIOS GEOGRÁFICOS DE AMÉRICA Y ARGENTINA; GESTIÓN CONTABLE DE LA EMPRESA DE LA HOSPITALIDAD
+Año 2 C1: INGLÉS I; AGENCIA DE VIAJES Y TURISMO RECEPTIVO; PORTUGUÉS II; DEPARTAMENTO DE ALIMENTOS Y BEBIDAS; TALLER DE VIAJES II
+Año 2 C2: INTRODUCCIÓN A LA ESTADÍSTICA APLICADA A LA HOSPITALIDAD; ESPACIOS GEOGRÁFICOS DE EUROPA Y ÁFRICA; COSTOS Y FUNDAMENTOS IMPOSITIVOS TURÍSTICOS Y HOTELEROS; MARKETING DE SERVICIOS DE HOSPITALIDAD; SISTEMAS INFORMÁTICOS APLICADOS AL TURISMO Y LA HOTELERÍA
+Año 3 C1: GESTIÓN DE RECURSOS HUMANOS DE LA HOSPITALIDAD; POLÍTICA Y PLANIFICACIÓN TURÍSTICA; TÉCNICAS DE INVESTIGACIÓN APLICADAS AL TURISMO Y LA HOTELERÍA; TALLER DE VIAJES III; DEPARTAMENTO DE ADMINISTRACIÓN
+Año 3 C2: INGLÉS II; TÓPICOS DE AVANZADA EN EL TURISMO Y LA HOTELERÍA; FORMULACIÓN Y EVALUACIÓN DE PROYECTOS TURÍSTICOS Y HOTELEROS; TURISMO SOSTENIBLE; ESPACIOS GEOGRÁFICOS DE ASIA Y OCEANÍA; TÉCNICO/A UNIVERSITARIO/A EN TURISMO Y HOTELERÍA
+Año 4 C1: MICRO Y MACROECONOMÍA DEL TURISMO Y LA HOTELERÍA; NORMAS DE CALIDAD EN TURISMO Y HOTELERÍA; LIDERAZGO Y NEGOCIACIÓN; OPTATIVA (2 MATERIAS)
+Año 4 C2: TRABAJO INTEGRADOR FINAL; PATRIMONIO Y DESARROLLO TURÍSTICO; DERECHO TURÍSTICO Y HOTELERO; OPTATIVA (2 MATERIAS); LICENCIADO/A EN TURISMO Y HOTELERÍA`),
+U('uade-gestion-deportiva','Licenciatura en Gestión Deportiva','https://www.uade.edu.ar/facultad-de-entretenimiento-hospitalidad-y-medios/licenciatura-en-gestion-deportiva/plan-de-estudios/',`
+Año 1 C1: GESTIÓN DE ORGANIZACIONES DEPORTIVAS; INTRODUCCIÓN AL DEPORTE Y AL MOVIMIENTO OLÍMPICO; INTRODUCCIÓN AL MARKETING; DEPORTES POR EQUIPO I; INTRODUCCIÓN A LA PRODUCCIÓN DE ESPECTÁCULOS Y EVENTOS
+Año 1 C2: RELACIONES PÚBLICAS EN EL DEPORTE; GESTIÓN CONTABLE DE PROYECTO DE ENTRETENIMIENTO Y DEPORTE; MEDIOS DE COMUNICACIÓN EN EL DEPORTE; DEPORTES INDIVIDUALES I; PRÁCTICA EN EVENTOS DEPORTIVOS I
+Año 2 C1: TALLER DE PROGRAMACIÓN; PRÁCTICA EN EVENTOS DEPORTIVOS II; MARKETING GLOBAL; DEPORTES POR EQUIPO II; TALLER DE PRODUCCIÓN DE ESPECTÁCULOS Y EVENTOS: NORMAS Y RIESGOS
+Año 2 C2: COSTOS PARA LA TOMA DE DECISIONES; GERENCIAMIENTO DE PROYECTOS; CAMPAÑAS APLICADAS A LA INDUSTRIA DEL ENTRETENIMIENTO; DEPORTES INDIVIDUALES II; SOCIOLOGÍA DEL OCIO
+Año 3 C1: MARCO REGULATORIO Y POLÍTICAS DEL DEPORTE; ECONOMÍA DEL DEPORTE; MARKETING DEPORTIVO; INFRAESTRUCTURA Y ESPACIOS DEPORTIVOS; MANAGEMENT DE DEPORTES ELECTRÓNICOS Y GAMING
+Año 3 C2: ADMINISTRACIÓN DE OPERACIONES EN INSTITUCIONES DEPORTIVAS; RÉGIMEN IMPOSITIVO DE INSTITUCIONES DEPORTIVAS; GESTIÓN DE LAS PERSONAS EN LAS ORGANIZACIONES; PRÁCTICA EN EVENTOS DEPORTIVOS III; OPTATIVA (1 MATERIA); TÉCNICO/A UNIVERSITARIO/A EN GESTIÓN DEPORTIVA
+Año 4 C1: DIRECCIÓN ESTRATÉGICA Y DE RECURSOS; NEGOCIACIÓN Y MANAGEMENT DE DEPORTISTAS; PRÁCTICA EN EVENTOS DEPORTIVOS IV; SEMINARIO DE TÓPICOS DE AVANZADA EN EL DEPORTE; SALUD EN EL DEPORTE
+Año 4 C2: TRABAJO INTEGRADOR FINAL; FINANZAS APLICADAS AL DEPORTE; GESTIÓN Y ORGANIZACIÓN DE EVENTOS: GIRAS Y MEGA EVENTOS DEPORTIVOS; PRÁCTICA PROFESIONAL; OPTATIVA (1 MATERIA); LICENCIADO/A EN GESTIÓN DEPORTIVA`),
+U('uade-diseno-industrial','Licenciatura en Diseño Industrial','https://www.uade.edu.ar/facultad-de-diseno/licenciatura-en-diseno-industrial/plan-de-estudios/',`
+Año 1 C1: FUNDAMENTOS DE LA PRÁCTICA PROYECTUAL; LABORATORIO DE MATERIALES; SEMIÓTICA DEL DISEÑO; MODELADO Y REPRESENTACIÓN; HISTORIA DEL ARTE Y DEL DISEÑO
+Año 1 C2: DISEÑO INDUSTRIAL: ANÁLISIS DE PRODUCTO; REPRESENTACIÓN TÉCNICA; FORMAS Y ESPACIO TRIDIMENSIONAL; TECNOLOGÍA DIGITAL PARA EL DISEÑO; MODELOS Y MAQUETAS
+Año 2 C1: DISEÑO INDUSTRIAL: FORMA Y FUNCIÓN; TECNOLOGÍA Y PRODUCCIÓN I; LABORATORIO DE FORMAS BÁSICAS; MODELADO Y REPRESENTACIÓN DIGITAL; DISEÑO Y ERGONOMÍA
+Año 2 C2: DISEÑO INDUSTRIAL: CONCEPTO Y TECNOLOGÍA; TECNOLOGÍA Y PRODUCCIÓN II; LABORATORIO DE FORMAS AVANZADAS; INTRODUCCIÓN AL MARKETING; HISTORIA DEL DISEÑO DE ESPACIOS Y OBJETOS
+Año 3 C1: DISEÑO INDUSTRIAL: LÍNEA Y FAMILIA DE PRODUCTOS; TECNOLOGÍA Y PRODUCCIÓN III; LABORATORIO DE FORMAS ESPECIALES; INNOVACIÓN Y DISEÑO 3D; INGLÉS I
+Año 3 C2: DISEÑO INDUSTRIAL: PRODUCTO Y CONTEXTO; TECNOLOGÍA Y PRODUCCIÓN IV; VEHÍCULOS Y TRANSPORTE; GESTIÓN DE EMPRESAS DE DISEÑO; OPTATIVA (1 MATERIA); TÉCNICO UNIVERSITARIO EN DISEÑO INDUSTRIAL
+Año 4 C1: DISEÑO INDUSTRIAL: DESARROLLO INTEGRAL DEL PRODUCTO; DISEÑO DE PORFOLIO; LABORATORIO DE FORMAS COMPLEJAS; TENDENCIAS Y TECNOLOGÍAS EMERGENTES; PLAN DE NEGOCIOS DE DISEÑO
+Año 4 C2: TRABAJO FINAL DE DISEÑO INDUSTRIAL; TEORÍA, HISTORIA Y CRÍTICA DEL DISEÑO; ÉTICA DEONTOLÓGICA Y PRINCIPIOS JURÍDICOS APLICADOS AL DISEÑO; OPTATIVA (1 MATERIA); LICENCIADO EN DISEÑO INDUSTRIAL`),
+U('uade-diseno-textil','Licenciatura en Diseño Textil e Indumentaria','https://www.uade.edu.ar/facultad-de-diseno/licenciatura-en-diseno-textil-e-indumentaria/plan-de-estudios/',`
+Año 1 C1: MACRO DISEÑO: PRINCIPIOS Y METODOLOGÍA; INTRODUCCIÓN AL MARKETING; HISTORIA DEL ARTE Y DEL DISEÑO; TECNOLOGÍA DIGITAL PARA EL DISEÑO; INTRODUCCIÓN AL DISEÑO DE INDUMENTARIA: PRODUCTO
+Año 1 C2: MOLDERÍA E INTRODUCCIÓN A LA GEOMETRÍA ESPACIAL; TALLER DE DISEÑO DE INDUMENTARIA: FICCIÓN; COMUNICACIÓN Y SEMIÓTICA; EXPLORACIÓN DE LENGUAJES VISUALES; HISTORIA DEL TRAJE Y DE LOS TEXTILES I
+Año 2 C1: DISEÑO DE INDUMENTARIA I; TÉCNICAS DE PRODUCCIÓN TEXTIL I; MORFOLOGÍA; TÉCNICAS DE PRODUCCIÓN PARA LA INDUSTRIA DE LA CONFECCIÓN; ARTE CONTEMPORÁNEO, ESTÉTICA Y LENGUAJES COMBINADOS
+Año 2 C2: DISEÑO TEXTIL I; SOCIOLOGÍA DE LA MODA; MOLDERÍA MASCULINA E INTRODUCCIÓN A LA SASTRERÍA; DISEÑO DE OBJETUALIDADES COMPLEMENTARIAS Y ARTEFACTOS HÍBRIDOS; COMPORTAMIENTO DEL CONSUMIDOR
+Año 3 C1: DISEÑO DE INDUMENTARIA II; TÉCNICAS DE PRODUCCIÓN TEXTIL II; DISEÑO DE INDUMENTARIA DEPORTIVA; ESTUDIOS CULTURALES SOBRE MODA; HISTORIA DEL TRAJE Y DE LOS TEXTILES II
+Año 3 C2: OPTATIVA (1 MATERIA); DISEÑO TEXTIL II; DISEÑO DE PRODUCTO ESPECIAL, RESPONSABILIDAD SOCIAL Y PRINCIPIOS DE SUSTENTABILIDAD; PROYECTO PROFESIONAL INTEGRAL PARA DISEÑO TEXTIL E INDUMENTARIA; BIODISEÑO: INNOVACIÓN EN MATERIALES E INVESTIGACIÓN TEXTIL; TÉCNICO UNIVERSITARIO EN DISEÑO TEXTIL E INDUMENTARIA
+Año 4 C1: DISEÑO DE INDUMENTARIA III; DISEÑO DE PORTFOLIO; TINTORERÍA Y ESTAMPACIÓN; SEMINARIO TÓPICOS DE AVANZADA; TENDENCIAS ESTÉTICAS DE CONSUMO
+Año 4 C2: OPTATIVA (1 MATERIA); DISEÑO TEXTIL III; PLAN DE NEGOCIOS DE DISEÑO; TRABAJO DE INTEGRACIÓN FINAL DE DISEÑO TEXTIL E INDUMENTARIA; LICENCIADO EN DISEÑO TEXTIL E INDUMENTARIA`),
+U('uade-diseno-multimedia','Licenciatura en Diseño Multimedia y de Interacción','https://www.uade.edu.ar/facultad-de-diseno/licenciatura-en-diseno-multimedia-y-de-interaccion/plan-de-estudios/',`
+Año 1 C1: PROBLEMÁTICAS DEL DISEÑO; DISEÑO DE INTERACCIÓN I; TIPOGRAFÍA I; MORFOLOGÍA I; TECNOLOGÍA DIGITAL PARA EL DISEÑO
+Año 1 C2: DISEÑO MULTIMEDIA I; DESARROLLO FRONTEND I; HISTORIA DEL ARTE Y DEL DISEÑO; LABORATORIO DE TÉCNICAS VISUALES; FOTOGRAFÍA DIGITAL
+Año 2 C1: DISEÑO DE INTERACCIÓN II; TIPOGRAFÍA II; AUDIO DIGITAL; PSICOLOGÍA DEL DISEÑO Y PROCESOS COGNITIVOS; INTRODUCCIÓN AL MARKETING
+Año 2 C2: DISEÑO MULTIMEDIA II; DESARROLLO FRONTEND II; CONTENIDOS AUDIOVISUALES; ANIMACIÓN 2D; SEMIÓTICA DEL DISEÑO
+Año 3 C1: DISEÑO DE INTERACCIÓN III; NARRATIVA INTERACTIVA; MODELADO 3D; ARTE CONTEMPORÁNEO, ESTÉTICA Y LENGUAJES COMBINADOS; OPTATIVA (1 MATERIA)
+Año 3 C2: DISEÑO MULTIMEDIA III; ANIMACIÓN GRÁFICA; SEMINARIO DE TÓPICOS DE AVANZADA I; OPTATIVA (2 MATERIAS); TÉCNICO/A UNIVERSITARIO/A EN DISEÑO MULTIMEDIA Y DE INTERACCIÓN
+Año 4 C1: PROYECTO EMPRENDEDOR DE DISEÑO; DISEÑO DE PORFOLIO; SISTEMAS INTERACTIVOS; DISEÑO Y PENSAMIENTO COMPLEJO; SEMINARIO DE TÓPICOS DE AVANZADA II
+Año 4 C2: TRABAJO INTEGRADOR FINAL DE DISEÑO MULTIMEDIA Y DE INTERACCIÓN; DISEÑO DE VIDEOJUEGOS; TECNOLOGÍAS ELECTRÓNICAS Y NUEVOS MEDIOS PARA EL ARTE; PRINCIPIOS JURÍDICOS APLICADOS AL DISEÑO; LICENCIADO/A EN DISEÑO MULTIMEDIA Y DE INTERACCIÓN`)
+];
+
+const CBC_FADU=[['Introducción al Conocimiento de la Sociedad y el Estado',64],['Introducción al Pensamiento Científico',64],['Introducción al Conocimiento Proyectual I',128],['Introducción al Conocimiento Proyectual II',128],['Matemática',96],['Semiología',64],['Taller de Dibujo',128]];
+const UBA_T4=[
+{id:'uba-ing-electronica',uni:'UBA',name:'Ingeniería Electrónica',hours:true,src:'Plan 2023 · Facultad de Ingeniería',url:'https://cms.fi.uba.ar/uploads/RESCS_2023_1602_ELECTRONICA_Plan_de_Estudios_Texto_ordenado_3050812dc1.pdf',
+ groups:[
+ {t:'Ciclo Básico Común (CBC)',i:CBC_ING},
+ {t:'3.er cuatrimestre',i:[['Análisis Matemático II',128],['Física de los Sistemas de Partículas',96],['Introducción a la Ingeniería Electrónica',96],['Algoritmos y Programación',96]]},
+ {t:'4.º cuatrimestre',i:[['Álgebra Lineal',128],['Electricidad, Magnetismo y Calor',96],['Introducción a los Dispositivos Electrónicos',64],['Sistemas Digitales',96]]},
+ {t:'5.º cuatrimestre',i:[['Probabilidad y Estadística',96],['Señales y Sistemas',96],['Análisis de Circuitos',96],['Redes de Comunicaciones',96]]},
+ {t:'6.º cuatrimestre',i:[['Planificación de Proyectos',32],['Circuitos Microelectrónicos',96],['Procesos Estocásticos',96],['Control Automático',96],['Taller de Sistemas Embebidos',96]]},
+ {t:'7.º cuatrimestre',i:[['Química y Electroquímica',96],['Electromagnetismo Aplicado',64],['Taller de Automatización y Control',96],['Taller de Procesamiento de Señales',96]]},
+ {t:'8.º cuatrimestre',i:[['Dispositivos Semiconductores',96],['Taller de Comunicaciones Digitales',96],['Taller de Diseño de Circuitos Electrónicos',96],['Higiene y Seguridad',32]]},
+ {t:'9.º y 10.º cuatrimestre',i:[['Legislación y Ejercicio Profesional',32],['Gestión de Proyectos Electrónicos',96],['Impacto Social, Ambiental y Desarrollo Sustentable',64],['Trabajo Integrador Final de Ingeniería Electrónica',192]]},
+ {t:'Electivas',i:[['Electivas u optativas (24 créditos)',384]]}],
+ extra:T(['Prueba de nivel de inglés'])},
+{id:'uba-ing-mecanica',uni:'UBA',name:'Ingeniería Mecánica',hours:true,src:'Plan 2020 (actualización 2024) · Facultad de Ingeniería',url:'https://cms.fi.uba.ar/uploads/Plan_de_Estudios_Ingenieria_Mecanica_7d8331e1c8.pdf',
+ groups:[
+ {t:'Ciclo Básico Común (CBC)',i:CBC_ING},
+ {t:'3.er cuatrimestre',i:[['Análisis Matemático II',128],['Introducción a la Ingeniería Mecánica',64],['Física de los Sistemas de Partículas',96],['Química Básica',96]]},
+ {t:'4.º cuatrimestre',i:[['Conocimiento de Materiales Metálicos',96],['Diseño Mecánico',64],['Álgebra Lineal',128],['Mecánica Clásica del Cuerpo Rígido',96]]},
+ {t:'5.º cuatrimestre',i:[['Mecanismos',64],['Introducción a la Ciencia de Datos',48],['Introducción a la Mecánica del Sólido Deformable',96],['Termodinámica',96],['Análisis Matemático III',96]]},
+ {t:'6.º cuatrimestre',i:[['Electricidad y Magnetismo',96],['Modelación Numérica',64],['Conocimiento de Materiales No Metálicos',96],['Probabilidad y Estadística',96],['Legislación y Ejercicio Profesional',32]]},
+ {t:'7.º cuatrimestre',i:[['Ensayos Industriales',64],['Electrotecnia General',64],['Economía y Organización',96],['Taller de Manufactura Mecánica',64],['Mecánica de Fluidos',96]]},
+ {t:'8.º cuatrimestre',i:[['Taller de Electrónica',48],['Proyecto de Instrumentación',64],['Máquinas Térmicas',96],['Impacto Social, Ambiental y Desarrollo Sustentable',64],['Tecnología Mecánica',96]]},
+ {t:'9.º cuatrimestre',i:[['Sistemas de Almacenamiento',96],['Transferencia de Calor y Masa y sus Instalaciones',64],['Daño y Fractura de Elementos Mecánicos',64],['Máquinas Eléctricas',64],['Sistemas de Control y Automatización',96]]},
+ {t:'10.º y 11.º cuatrimestre',i:[['Turbomáquinas',64],['Proyecto de Instalaciones Industriales',96],['Elementos de Máquinas',64],['Mantenimiento y Calidad',64],['Trabajo Profesional o Tesis de Ingeniería Mecánica',192]]},
+ {t:'Electivas',i:[['Electivas u optativas (14 créditos)',224]]}],
+ extra:T(['Prueba de nivel de inglés'])},
+{id:'uba-ing-quimica',uni:'UBA',name:'Ingeniería Química',hours:true,src:'Plan 2023 · Facultad de Ingeniería',url:'https://cms.fi.uba.ar/uploads/RESCD_2023_880_Quimica_Plan_2023_507cc321e0.pdf',
+ groups:[
+ {t:'Ciclo Básico Común (CBC)',i:CBC_ING},
+ {t:'3.er cuatrimestre',i:[['Análisis Matemático II',128],['Química General',128],['Introducción a Ingeniería Química',64]]},
+ {t:'4.º cuatrimestre',i:[['Álgebra Lineal',128],['Física de los Sistemas de Partículas',96],['Química Inorgánica',96],['Fundamentos de Procesos Químicos',64]]},
+ {t:'5.º cuatrimestre',i:[['Electricidad y Magnetismo',96],['Óptica',32],['Modelación Numérica',64],['Termodinámica de los Procesos',128]]},
+ {t:'6.º cuatrimestre',i:[['Química Orgánica',128],['Probabilidad y Estadística',96],['Fenómenos de Transporte',128]]},
+ {t:'7.º cuatrimestre',i:[['Operaciones Unitarias de Transferencia de Cantidad de Movimiento y Energía',128],['Química Física',96],['Introducción a la Ciencia de Datos',48],['Química Analítica Instrumental',64]]},
+ {t:'8.º cuatrimestre',i:[['Laboratorio de Operaciones y Procesos',64],['Operaciones Unitarias de Transferencia de Materia',128],['Instalaciones de Plantas de Procesos',96]]},
+ {t:'9.º cuatrimestre',i:[['Diseño de Reactores',128],['Dinámica y Control de Procesos',128],['Evaluación de Proyectos de Plantas Químicas',96]]},
+ {t:'10.º y 11.º cuatrimestre',i:[['Ingeniería de Bioprocesos',96],['Diseño de Procesos',96],['Emisiones de Contaminantes Químicos y Biológicos',96],['Legislación y Ejercicio Profesional',32],['Trabajo Profesional o Tesis de Ingeniería Química',192]]},
+ {t:'Electivas',i:[['Electivas u optativas (14 créditos)',224]]}],
+ extra:T(['Prueba de nivel de inglés'])},
+{id:'uba-diseno-industrial',uni:'UBA',name:'Diseño Industrial',hours:true,src:'Nuevo plan · FADU',url:'https://www.fadu.uba.ar/nuevo-plan-de-estudios-de-diseno-industrial/',
+ groups:[
+ {t:'Ciclo Básico Común (CBC)',i:CBC_FADU},
+ {t:'2.º año',i:[['Taller de Diseño Industrial I',180],['Morfología I',120],['Tecnología I',120],['Física I',60],['Matemática I',60],['Análisis de Productos',60]]},
+ {t:'3.er año',i:[['Taller de Diseño Industrial II',180],['Morfología II',120],['Tecnología II',180],['Ergonomía y Factores Humanos',60],['Historia del Diseño Industrial 1',60]]},
+ {t:'4.º año',i:[['Taller de Diseño Industrial III',180],['Morfología III',120],['Tecnología III',180],['Física II',60],['Historia del Diseño Industrial 2',60]]},
+ {t:'5.º año',i:[['Tecnología IV',120],['Taller de Diseño Industrial IV',120],['Sociología aplicada al Diseño',60],['Gestión Industrial',60],['Materias optativas y electivas (5.º año)',120]]},
+ {t:'6.º año',i:[['Metodología de la Investigación en Diseño',60],['Legislación y Práctica Profesional',60],['Proyecto Final',120],['Gestión de Proyecto',60],['Materias optativas y electivas (6.º año)']]}],
+ extra:[['Práctica Profesional',60]]},
+{id:'uba-quimica',uni:'UBA',name:'Licenciatura en Ciencias Químicas',hours:true,src:'Plan 2023 · Facultad de Ciencias Exactas y Naturales',url:'https://www.exactas-quimica.qo.fcen.uba.ar/wp-content/uploads/2023/10/CS-23-1035planmodificado.pdf',
+ groups:[
+ {t:'Ciclo Básico Común (CBC)',i:[['Introducción al Conocimiento de la Sociedad y el Estado',64],['Introducción al Pensamiento Científico',64],['Química',96],['Física',96],['Análisis Matemático A',144],['Álgebra',144]]},
+ {t:'Formación General · primera parte',i:[['Química General',176],['Análisis Matemático 1',160],['Química Inorgánica 1',80],['Análisis Matemático 2',160],['Física 1',130],['Química Orgánica 1',96],['Laboratorio 1 de Química Orgánica',80],['Estadística 1',39],['Física 2',128],['Laboratorio de Física',80],['Química Inorgánica 2',96],['Química Orgánica 2',96],['Laboratorio 2 de Química Orgánica',78],['Estadística 2',39]]},
+ {t:'Formación General · segunda parte',i:[['Química Analítica 1',128],['Introducción a Química Biológica y Microbiología',192],['Química Analítica 2',96],['Química Física 1',64],['Métodos Espectroscópicos en Química Orgánica',64],['Química Biológica del Metabolismo',144],['Química Física 2',80],['Química de Materiales',64],['Química Orgánica Analítica',112],['Química Física 3',64],['Laboratorio 1 de Química Física',64],['Laboratorio 2 de Química Física',64],['Química Industrial',144],['Nociones de Toxicología y Química Legal',80]]},
+ {t:'Formación Específica',i:[...N('Electiva',3,80),...N('Optativa',3,80),['Trabajo Final',200]]}],
+ extra:[['Práctica Social Educativa',42]]},
+{id:'uba-agronomia',uni:'UBA',name:'Agronomía',hours:true,src:'Plan 2023 · Facultad de Agronomía',url:'https://www.agro.uba.ar/sites/default/files/biblioteca/acs-2023-305-uba-sg23rec.pdf',
+ groups:[
+ {t:'Ciclo Básico Común (CBC)',i:[['Matemática',144],['Química',96],['Introducción al Conocimiento de la Sociedad y el Estado',64],['Biología',96],['Física e Introducción a la Biofísica',96],['Introducción al Pensamiento Científico',64]]},
+ {t:'2.º año',i:[['Química Aplicada',80],['Biomoléculas',64],['Física Aplicada',48],['Estadística General',80],['Botánica Morfológica',64],['Bioquímica Aplicada',64],['Edafología',80],['Climatología y Agrometeorología',64],['Botánica Sistemática',64],['Inglés',32],['Informática',32]]},
+ {t:'3.er año',i:[['Fisiología de las Plantas Superiores',64],['Genética',80],['Microbiología Agrícola y Ambiental',48],['Bases Biológicas para la Producción Animal',64],['Topografía Agrícola',64],['Producción Vegetal',48],['Ecología',64],['Nutrición y Alimentación Animal',64],['Economía Política',64],['Modelos Estadísticos',48],['Taller de Práctica I',32]]},
+ {t:'4.º año',i:[['Malezas',40],['Producción y Utilización de Forrajes',80],['Mejoramiento Genético',64],['Economía Agrícola',64],['Teledetección y Sistemas de Información Geográfica',32],['Fitopatología',48],['Zoología Agrícola',48],['Fertilidad de Suelos y Fertilización',80],['Máquinas Agrícolas',80],['Taller de Trabajo Final',16],['Taller de Práctica II',32]]},
+ {t:'5.º año',i:[['Sociología y Extensión Agrarias',64],['Producción Lechera',64],['Producción de Carne Bovina',64],['Protección Vegetal',48],['Derechos Humanos',16],['Producción de Granos',96],['Conservación y Planificación del Uso de la Tierra',80],['Horticultura',64],['Sistemas de Riego y Drenaje',64],['Taller de Práctica III',32]]},
+ {t:'6.º año',i:[['Fruticultura',56],['Producción Forestal',64],['Administración Rural',64],['Mercados Agropecuarios',48],['Trabajo Final',224]]},
+ {t:'Electivas y optativas',i:[['Electivas de Producción Animal (6 créditos)',96],['Electivas de Producción Vegetal (3,5 créditos)',56],['Electivas de libre elección (4 créditos)',64],['Espacios optativos (2 créditos)',32]]}],
+ extra:[]},
+];
 const PLANS=[
 {id:'uade-ing-inf',uni:'UADE',name:'Ingeniería en Informática',hours:false,
  src:'Plan publicado por UADE',url:'https://www.uade.edu.ar/facultad-de-ingenieria-y-ciencias-exactas/ingenieria-en-informatica/plan-de-estudios/',
@@ -606,7 +777,7 @@ const PLANS=[
 ...UADE_MAS,
 ...UBA_MAS,
 ...UADE_T3,
-...UBA_T3
+...UBA_T3, ...UADE_T4, ...UBA_T4
 ];
 
 /* ---------- Supabase ---------- */
