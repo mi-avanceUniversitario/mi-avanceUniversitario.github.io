@@ -277,6 +277,102 @@ Año 3 C2: ORGANIZACIÓN INDUSTRIAL; ECONOMÍA DEL RIESGO Y DE LA INFORMACIÓN; 
 Año 4 C1: PROGRAMACIÓN PARA ECONOMISTAS; FINANZAS PÚBLICAS; ECONOMETRÍA APLICADA; ECONOMÍA INTERNACIONAL MONETARIA; OPTATIVA (1 MATERIA)
 Año 4 C2: POLÍTICA MONETARIA Y FISCAL; CRECIMIENTO Y DESARROLLO ECONÓMICO; TÓPICOS DE AVANZADA EN ECONOMÍA; POLÍTICA ECONÓMICA ARGENTINA; TRABAJO DE INVESTIGACIÓN FINAL EN ECONOMÍA; EXAMEN DE INGLÉS`)
 ];
+/* ---------- Carreras de UBA (segunda tanda) ---------- */
+const G=(t,names,h)=>({t,i:T(names,h)});
+const N=(pref,n,h)=>Array.from({length:n},(_,k)=>[pref+' '+(k+1),h]); /* casilleros genéricos */
+const UBA_MAS=[
+{id:'uba-abogacia',uni:'UBA',name:'Abogacía',hours:false,src:'Plan 2004 · Facultad de Derecho',url:'https://www.derecho.uba.ar/academica/carreras_grado/pdf/plan-de-estudios-abogacia.pdf',
+ groups:[
+ G('Ciclo Básico Común (CBC)',['Introducción al Conocimiento de la Sociedad y el Estado','Introducción al Pensamiento Científico','Sociología','Ciencia Política','Principios Generales del Derecho Latinoamericano','Principios de Derechos Humanos y Derecho Constitucional']),
+ G('Ciclo Profesional Común (CPC)',['Teoría General del Derecho','Teoría del Estado','Derechos Humanos y Garantías','Elementos de Derecho Constitucional','Elementos de Derecho Civil (Parte General)','Obligaciones Civiles y Comerciales','Elementos de Derecho Comercial','Contratos Civiles y Comerciales','Elementos de Derecho Procesal Civil y Comercial','Elementos de Derecho Penal y de Procesal Penal','Elementos de Derechos Reales','Elementos de Derecho Administrativo','Elementos de Derecho del Trabajo y de la Seguridad Social','Elementos de Análisis Económico y Financiero']),
+ G('Ciclo Profesional Orientado (CPO) · Obligatorias',['Derecho Internacional Público','Sociedades Civiles y Comerciales','Derecho de Familia y Sucesiones','Finanzas Públicas y Derecho Tributario','Derecho Internacional Privado']),
+ G('Ciclo Profesional Orientado (CPO) · Puntos',['Orientación elegida (20 puntos)','Libre elección (8 puntos)','Derecho Constitucional Profundizado (4 puntos)','Derecho de la Integración (4 puntos)','Departamento de Ciencias Sociales (4 puntos)','Departamento de Filosofía del Derecho (4 puntos)','Departamento de Derecho Procesal y Clínica Jurídica (6 puntos)','Práctica Profesional (19 puntos, anual)'])],
+ extra:T(['Idioma: lecto-comprensión de textos jurídicos'])},
+{id:'uba-medicina',uni:'UBA',name:'Medicina',hours:false,src:'Plan de estudios · Facultad de Medicina',url:'https://fmed.uba.ar/sites/default/files/2018-04/PLAN%20DE%20ESTUDIOS.pdf',
+ groups:[
+ G('Ciclo Básico Común (CBC)',['Química','Introducción al Conocimiento de la Sociedad y el Estado','Introducción al Pensamiento Científico','Matemática','Física e Introducción a la Biofísica','Biología e Introducción a la Biología Celular']),
+ G('Ciclo Biomédico · 1.er año',['Anatomía','Histología, Biología Celular, Embriología y Genética','Salud Mental','Bioética I','Medicina Familiar I']),
+ G('Ciclo Biomédico · 2.º año',['Química Biológica','Fisiología y Biofísica']),
+ G('Ciclo Biomédico · 3.er año',['Microbiología, Parasitología e Inmunología','Patología I','Farmacología I']),
+ G('Ciclo Clínico',['Medicina 1 (Semiología y Fisiopatología)','Medicina 2 (Medicina Interna)','Nutrición','Diagnóstico por Imágenes','Dermatología','Infectología','Neumonología','Neurología','Cirugía General','Urología','Ortopedia y Traumatología','Oftalmología','Otorrinolaringología','Neurocirugía','Obstetricia','Ginecología','Pediatría','Patología II','Farmacología II','Salud Pública I','Salud Pública II','Psiquiatría','Medicina Legal y Deontología Médica','Toxicología','Bioética II']),
+ G('Internado Anual Rotatorio',['Rotación: Medicina','Rotación: Cirugía','Rotación: Tocoginecología','Rotación: Pediatría','Rotación: Salud Mental','Rotación: Atención Primaria en Áreas Programáticas'])],
+ extra:[]},
+{id:'uba-psicologia',uni:'UBA',name:'Licenciatura en Psicología',hours:true,src:'Plan vigente · Código UBA (Facultad de Psicología)',url:'https://codigo.rec.uba.ar/libro-xiv-facultad-de-psicologia-titulo-3-licenciatura-en-psicologia/',
+ groups:[
+ {t:'Ciclo Básico Común (CBC)',i:[['Introducción al Pensamiento Científico',64],['Introducción al Conocimiento de la Sociedad y el Estado',64],['Psicología',64],['Biología',96],['Semiología',64],['Matemática',96]]},
+ {t:'Ciclo de Formación General',i:[['Procesos Psicológicos Básicos',90],['Estadística',60],['Psicología Social',90],['Psicología del Aprendizaje',90],['Psicoanálisis Freud (anual)',180],['Neurofisiología',60],['Historia de la Psicología',90],['Metodología de la Investigación',90],['Salud Pública y Salud Mental',90],['Teoría y Técnica de Grupos',90],['Psicología del Desarrollo: Niñez',90],['Psicología del Desarrollo: Adolescencia',60],['Psicopatología (anual)',180],['Teoría y Técnica de Exploración y Diagnóstico Psicológico. Módulo I',90],['Teoría y Técnica de Exploración y Diagnóstico Psicológico. Módulo II',90],...N('Electiva del Ciclo General',2,60)]},
+ {t:'Ciclo de Formación Profesional',i:[['Ética, Deontología y Derechos Humanos',60],['Psicología Organizacional e Institucional',90],['Psicología Educacional',90],['Psicología del Trabajo',60],['Psicología Clínica y Psicoterapias I',90],['Psicología Jurídica',60],['Psicología Clínica y Psicoterapias II',60],...N('Electiva del Ciclo Profesional',3,60)]}],
+ extra:[['Idioma (inglés o francés) · Módulo I',60],['Idioma (inglés o francés) · Módulo II',60],['Práctica Profesional y de Investigación',90]]},
+{id:'uba-contador',uni:'UBA',name:'Contador Público',hours:true,src:'Plan vigente · Facultad de Ciencias Económicas',url:'https://economicas.uba.ar/alumnos/contador/',
+ groups:[
+ {t:'Ciclo General · Primer tramo',i:[['Análisis Matemático I',108],['Economía',72],['Sociología',72],['Metodología de las Ciencias Sociales',72],['Álgebra',72],['Historia Económica y Social General',72]]},
+ {t:'Ciclo Profesional · Segundo tramo',i:[['Teoría Contable',108],['Estadística I',108],['Historia Económica y Social Argentina',72],['Microeconomía I',72],['Instituciones de Derecho Público',72],['Administración General',72]]},
+ {t:'Ciclo de Formación Profesional',i:[['Instituciones de Derecho Privado',72],['Sistemas Administrativos',72],['Tecnología de la Información',108],['Cálculo Financiero',72],['Macroeconomía y Política Económica',108],['Administración Financiera',108],['Sistemas Contables',108],['Sistemas de Costos',72],['Derecho del Trabajo y la Seguridad Social',72],['Auditoría',108],['Teoría y Técnica Impositiva I',108],['Teoría y Técnica Impositiva II',108],['Gestión y Costos para Contadores',108],['Contabilidad Social y Ambiental',36],['Contabilidad Financiera',108],['Derecho Económico',72],['Derecho Crediticio, Bursátil e Insolvencia',72],['Contabilidad Gubernamental y Control de Gestión',72],['Electiva u optativa 1',72]]},
+ {t:'Talleres de Práctica Profesional',i:[['Taller de Actuación Profesional Judicial',72],['Taller de Práctica Profesional en Organizaciones',108]]}],
+ extra:[]},
+{id:'uba-administracion',uni:'UBA',name:'Licenciatura en Administración',hours:true,src:'Plan vigente · Facultad de Ciencias Económicas',url:'https://economicas.uba.ar/alumnos/administracion/',
+ groups:[
+ {t:'Ciclo de Formación General',i:[['Análisis Matemático I',108],['Economía',72],['Álgebra',72],['Historia Económica y Social General',72],['Administración General',72],['Sociología de las Organizaciones',72]]},
+ {t:'Ciclo de Formación Profesional',i:[['Teoría Contable',108],['Estadística I',108],['Microeconomía I',72],['Sistemas Administrativos',72],['Cálculo Financiero',72],['Macroeconomía y Política Económica',108],['Administración Financiera',108],['Derecho Empresarial',72],['Gestión de Tecnologías Digitales',72],['Gestión de Costos',72],['Métodos Predictivos para la Gestión',72],['Administración de Operaciones',108],['Gestión del Talento',108],['Administración Tributaria',72],['Marketing',108],['Ciencias de la Decisión',108],['Planeamiento Estratégico',108],['Dirección',108]]},
+ {t:'Ciclo Profesional Orientado',i:[['Práctica Profesional',108],['Electiva u optativa de la orientación 1',72],['Electiva u optativa de la orientación 2',72],['Electiva u optativa de competencias',72]]}],
+ extra:[]},
+{id:'uba-economia',uni:'UBA',name:'Licenciatura en Economía',hours:true,src:'Plan vigente · Facultad de Ciencias Económicas',url:'https://economicas.uba.ar/alumnos/economia/',
+ groups:[
+ {t:'Ciclo General',i:[['Análisis Matemático I',108],['Economía',72],['Álgebra',72],['Historia Económica y Social General',72],['Análisis Contable',72],['Instituciones de Gobierno y Economía Política',72]]},
+ {t:'Ciclo Profesional',i:[['Macroeconomía I',108],['Macroeconomía II',108],['Microeconomía II',108],['Microeconomía para Economistas',108],['Análisis Estadístico I',108],['Historia de la Economía y las Políticas Económicas en Argentina',72],['Matemática Aplicada I',108],['Econometría I',108],['Matemática Aplicada II',108],['Epistemología e Historia del Pensamiento Económico',72],['Econometría II',108],['Estructura y Políticas Económicas y Sociales en Argentina',72],['Dinero y Bancos',72],['Economía Financiera',72],['Crecimiento Económico',72],['Organización Industrial',72],['Finanzas Públicas',72],['Economía Internacional',72],['Desarrollo Económico',72]]}],
+ orient:{
+  emp:{label:'Empresarial',groups:[{t:'Orientación Empresarial',i:[...N('Electiva exclusiva de la orientación',2,72),...N('Electiva general',2,72)]}]},
+  gob:{label:'Gobierno y Políticas Públicas',groups:[{t:'Orientación Gobierno y Políticas Públicas',i:[...N('Electiva exclusiva de la orientación',2,72),...N('Electiva general',2,72)]}]},
+  inv:{label:'Análisis e Investigación Económica',groups:[{t:'Orientación Análisis e Investigación Económica',i:[['Electiva exclusiva de la orientación 1',72],...N('Electiva',2,72),['Seminario de Integración']]}]}},
+ extra:[]},
+{id:'uba-arquitectura',uni:'UBA',name:'Arquitectura',hours:false,src:'Plan vigente · FADU',url:'https://www.fadu.uba.ar/arquitectura/',
+ groups:[
+ G('Ciclo Básico Común (CBC)',['Introducción al Conocimiento de la Sociedad y el Estado','Introducción al Pensamiento Científico','Introducción al Conocimiento Proyectual I','Introducción al Conocimiento Proyectual II','Matemática','Filosofía','Taller de Dibujo']),
+ G('Nivel 1',['Arquitectura I','Matemática II','Sistemas de Representación Geométrica','Física Aplicada a la Arquitectura','Introducción a la Arquitectura Contemporánea','Introducción a los Tipos Constructivos','Introducción a los Tipos Estructurales']),
+ G('Nivel 2',['Arquitectura II','Estructuras I','Historia I','Construcciones I','Instalaciones I','Morfología I','Representación Arquitectónica']),
+ G('Nivel 3',['Arquitectura III','Estructuras II','Historia II','Construcciones II','Instalaciones II','Morfología II','Materialización de Proyectos']),
+ G('Nivel 4',['Arquitectura IV','Estructuras III','Planificación Urbana','Construcciones III','Instalaciones III','Historia III','Teoría de la Arquitectura']),
+ G('Nivel 5',['Dirección y Legislación de Obra','Proyecto Urbano','Proyecto Arquitectónico','Materias optativas (240 horas)'])],
+ extra:T(['Prácticas Profesionales Asistidas'])},
+{id:'uba-comunicacion',uni:'UBA',name:'Licenciatura en Ciencias de la Comunicación',hours:true,src:'Plan 2023 · Facultad de Ciencias Sociales',url:'https://comunicacion.sociales.uba.ar/wp-content/uploads/sites/16/2023/05/RESCS-2023-504-E-UBA-REC_yANEXO.pdf',
+ groups:[
+ G('Ciclo Básico Común (CBC)',['Introducción al Conocimiento de la Sociedad y el Estado','Introducción al Pensamiento Científico','Semiología','Sociología','Economía','Psicología'],64),
+ G('Ciclo Inicial · Área Comunicacional',['Teorías de la Comunicación','Principales Corrientes del Pensamiento Contemporáneo','Comunicación y Cultura','Semiótica','Historia de los Medios','Derecho a la Comunicación','La Investigación en Comunicación','Políticas Públicas de Comunicación','Semiótica de los Medios'],60),
+ G('Ciclo Inicial · Práctica Comunicacional',['Taller de Escritura','Taller de Redacción y Géneros Periodísticos','Taller Radial','Taller Audiovisual'],90),
+ {t:'Ciclo Inicial · Ciencias Sociales y Seminarios',i:[...N('Electiva de Ciencias Sociales',3,60),...N('Seminario de Problemática del Campo Comunicacional',2,60)]}],
+ orient:Object.fromEntries([['int','Intervención'],['prod','Producción'],['inv','Investigación']].map(([k,l])=>[k,{label:l,groups:[{t:'Ciclo Orientado · '+l,i:[
+   ...N('Introductoria de '+l,3,60),...N('Recorrido aplicado de '+l,4,90),...N('Específica de '+l,2,60),...N('Seminario Ad Hoc',2,60),['Taller de Trabajo Integrador Final',60],['Trabajo Integrador Final',90]]}]}])),
+ extra:[['Práctica Profesional I',45],['Práctica Pre-Profesional en la Formación Orientada',60],['Idioma · Nivel 1'],['Idioma · Nivel 2'],['Idioma · Nivel 3']]},
+{id:'uba-ing-industrial',uni:'UBA',name:'Ingeniería Industrial',hours:true,src:'Plan 2023 · Facultad de Ingeniería',url:'https://cms.fi.uba.ar/uploads/RCS_2024_63_MOD_INGENIERIA_INDUSTRIAL_fa83c5599d.pdf',
+ groups:[
+ {t:'Ciclo Básico Común (CBC)',i:[['Introducción al Conocimiento de la Sociedad y el Estado',64],['Introducción al Pensamiento Científico',64],['Análisis Matemático A',144],['Álgebra A',144],['Física',96],['Pensamiento Computacional',96]]},
+ {t:'3.er cuatrimestre',i:[['Análisis Matemático II',128],['Física de los Sistemas de Partículas',96],['Principios de Ingeniería Industrial',96]]},
+ {t:'4.º cuatrimestre',i:[['Álgebra Lineal',128],['Química Básica',96],['Estática y Resistencia de Materiales',96],['Organización y Dirección Empresaria',96]]},
+ {t:'5.º cuatrimestre',i:[['Probabilidad',96],['Economía',96],['Materiales y Aplicaciones I',96],['Transformación de la Energía',128]]},
+ {t:'6.º cuatrimestre',i:[['Electricidad y Magnetismo',96],['Desarrollo Económico',64],['Estadística Aplicada',128],['Gestión Integral de la Cadena de Valor',128]]},
+ {t:'7.º cuatrimestre',i:[['Electrotecnia, Máquinas e Instalaciones Eléctricas',96],['Investigación Operativa',128],['Sistemas Contables y Gestión de Costos',64],['Industrias Digitales',64],['Ingeniería Ambiental, Sustentabilidad y Cuidado del Planeta',64]]},
+ {t:'8.º cuatrimestre',i:[['Ingeniería Económica',64],['Equipos y Sistemas para Automatización Industrial',96],['Industrias Químicas',64],['Transformación de Materiales',128],['Higiene y Seguridad',32]]},
+ {t:'9.º y 10.º cuatrimestre',i:[['Industrias Extractivas',64],['Proyecto Industrial',128],['Legislación y Ejercicio Profesional',32],['Trabajo Profesional o Tesis de Ingeniería Industrial',192]]},
+ {t:'Electivas',i:[['Electivas u optativas (24 créditos)',384]]}],
+ extra:T(['Prueba de nivel de inglés'])},
+{id:'uba-nutricion',uni:'UBA',name:'Licenciatura en Nutrición',hours:false,src:'Plan de estudios · Facultad de Medicina',url:'https://www.fmed.uba.ar/sites/default/files/2022-06/Plan%20de%20Estudios%20Nutrici%C3%B3n.pdf',
+ groups:[
+ G('Ciclo Básico Común (CBC)',['Química','Introducción al Conocimiento de la Sociedad y el Estado','Introducción al Pensamiento Científico','Matemática','Física e Introducción a la Biofísica','Biología e Introducción a la Biología Celular']),
+ G('2.º año',['Bioquímica de la Nutrición','Anatomía','Fisiología','Nutrición Normal','Introducción a la Salud Pública','Socioantropología','Estadística']),
+ G('3.er año',['Fisiopatología','Técnica Dietética','Bromatología y Tecnología Alimentaria','Microbiología y Parasitología','Alimentación del Niño Sano','Desarrollo de la Comunidad','Economía General y Familiar','Bioestadística','Relaciones Humanas y Éticas','Saneamiento Ambiental e Higiene de los Alimentos','Producción y Mercadeo de Alimentos','Metodología de la Investigación en Nutrición']),
+ G('4.º año',['Psicología de la Nutrición','Educación en Nutrición','Administración de Servicios de Alimentación','Planificación y Administración General y Sanitaria','Epidemiología en Nutrición','Evaluación Nutricional','Técnica Dietoterápica','Fisiopatología y Dietoterapia del Niño','Nutrición en Salud Pública','Dietoterapia del Adulto']),
+ {t:'5.º año',i:[['Seminarios'],...N('Optativa',3)]}],
+ extra:T(['Prácticas de Nutrición en Salud Pública','Prácticas de Dietoterapia y Administración de Servicios de Alimentación'])},
+{id:'uba-dis',uni:'UBA',name:'Diseño de Imagen y Sonido',hours:true,src:'Plan 2016 · Código UBA (FADU)',url:'https://codigo.rec.uba.ar/libro_iii__fadu/libro-iii-facultad-de-arquitecura-diseno-y-urbanismo/titulo-4-diseno-de-imagen-y-sonido/capitulo-a-plan-2016/',
+ groups:[
+ {t:'Ciclo Básico Común (CBC)',i:[['Introducción al Conocimiento Proyectual 1',128],['Introducción al Conocimiento Proyectual 2',128],['Taller de Dibujo',128],['Matemática',96],['Semiología',64],['Introducción al Pensamiento Científico',64],['Introducción al Conocimiento de la Sociedad y el Estado',64]]},
+ {t:'2.º año',i:[['Proyecto Audiovisual 1',120],...T(['Narrativas Audiovisuales','Escrituras Audiovisuales 1','Dibujo y Representación Audiovisual','Iluminación y Cámara 1','Sonido 1','Montaje 1','Estética','Sociología'],60)]},
+ {t:'3.er año',i:[['Proyecto Audiovisual 2',180],...T(['Escrituras Audiovisuales 2','Producción y Planificación','Técnicas Audiovisuales','Iluminación y Cámara 2','Sonido 2','Historia Analítica de los Medios Audiovisuales 1','Teorías Audiovisuales'],60)]},
+ {t:'4.º año',i:[['Proyecto Audiovisual 3',180],...T(['Difusión y Comercialización de los Medios','Montaje 2','Historia Analítica de los Medios Audiovisuales 2','Teoría y Estética de los Medios'],60)]},
+ {t:'5.º año',i:[['Proyecto Audiovisual 4',120],['Proyecto Final de Carrera']]},
+ {t:'Electivas y optativas (480 horas)',i:N('Electiva u optativa',8,60)}],
+ extra:[]}
+];
 const PLANS=[
 {id:'uade-ing-inf',uni:'UADE',name:'Ingeniería en Informática',hours:false,
  src:'Plan publicado por UADE',url:'https://www.uade.edu.ar/facultad-de-ingenieria-y-ciencias-exactas/ingenieria-en-informatica/plan-de-estudios/',
@@ -328,7 +424,8 @@ const PLANS=[
  {t:'Asignaturas jurídicas (comunes con Abogacía)',i:T(['Elementos de Derecho Civil (Parte General)','Elementos de Derecho Constitucional','Obligaciones Civiles y Comerciales','Elementos de Derecho Comercial','Elementos de Derechos Reales','Contratos Civiles y Comerciales','Derecho de Familia y Sucesiones','Sociedades Civiles y Comerciales','Elementos de Derecho Procesal Civil y Comercial','Elementos de Derecho Penal y de Procesal Penal'])}],
  extra:[]}
 ,
-...UADE_MAS
+...UADE_MAS,
+...UBA_MAS
 ];
 
 /* ---------- Supabase ---------- */
@@ -487,7 +584,7 @@ function stats(){const u=me(),P=planOf(u),done=new Set(u.done);
   $('#dFalta').textContent=fmt(Math.round((100-pm)*10)/10)+'%';
   $('#dFaltaSub').textContent=`para recibirte · ${all.length-ok.length} de ${all.length} materias pendientes`;
   $('#mMat').textContent=`${ok.length} / ${all.length} · ${fmt(pm)}%`;$('#bMat').style.width=pm+'%';
-  if(P.p.hours){const th=all.reduce((s,x)=>s+x.h,0),dh=ok.reduce((s,x)=>s+x.h,0),ph=pct(dh,th);
+  if(P.p.hours){const th=all.reduce((s,x)=>s+(x.h||0),0),dh=ok.reduce((s,x)=>s+(x.h||0),0),ph=pct(dh,th);
     $('#mHor').textContent=`${dh} / ${th} h · ${fmt(ph)}%`;$('#bHor').style.width=ph+'%'}
   else{$('#mHor').textContent='Sin datos de horas';$('#bHor').style.width='0'}
   P.groups.forEach((g,k)=>{const s=document.querySelector(`[data-g="${k}"]`);if(s)s.textContent=`${g.i.filter(x=>done.has(x.id)).length}/${g.i.length}`});
