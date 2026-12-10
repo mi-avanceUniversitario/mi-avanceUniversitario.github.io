@@ -70,12 +70,23 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;g
   </div>
 </section>
 
+<style>
+.cb{position:relative}
+#sCarList{position:absolute;left:0;right:0;top:100%;z-index:5;margin:4px 0 0;padding:4px;list-style:none;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;max-height:280px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.12);font-weight:400;font-size:16px}
+#sCarList li{padding:10px 12px;border-radius:8px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+#sCarList li[aria-selected=true],#sCarList li:hover{background:var(--line)}
+#sCarList li.none{color:var(--mute);cursor:default}
+</style>
 <section class="band" id="vSetup" hidden>
   <form class="panel" id="fSetup">
     <h1>Elegí tu carrera</h1>
     <p class="mute" style="margin:0">Después vas a marcar las materias que ya aprobaste. Si te equivocás, la podés cambiar cuando quieras con el botón "Cambiar carrera".</p>
     <label class="f">Universidad<select id="sUni" required></select></label>
-    <label class="f">Carrera<select id="sCar" required></select></label>
+    <div class="f cb"><label for="sCarQ">Carrera</label>
+      <input type="text" id="sCarQ" role="combobox" aria-expanded="false" aria-controls="sCarList" aria-autocomplete="list" autocomplete="off" placeholder="Empezá a escribir tu carrera">
+      <input type="hidden" id="sCar">
+      <ul id="sCarList" role="listbox" hidden></ul></div>
+    <p class="err" id="sErr" style="margin:0"></p>
     <label class="f" id="lOri" hidden>Orientación<select id="sOri"></select></label>
     <label class="f" id="lIdi" hidden>Idioma<select id="sIdi"></select></label>
     <button class="btn" id="sGo">Empezar</button>
@@ -153,6 +164,119 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;g
 {
 /* ---------- Planes de estudio ---------- */
 const T=(names,h)=>names.map(n=>[n,h]);
+/* ---------- Ayudas para cargar planes publicados año por año (UADE) ---------- */
+const EXTRA_RX=/^(EXAMEN DE INGLÉS|PRÁCTICAS? PROFESIONAL(ES)? SUPERVISADAS?)$/i; /* van aparte, no cuentan en el % */
+const TITLE_RX=/^(TÉCNICO|TECNICO|LICENCIADO|CONTADOR\/A|ABOGADO|INGENIERO|ASISTENTE UNIVERSITARIO|TÍTULO)/i; /* títulos, no son materias */
+function tc(s){const small=new Set(['de','del','la','las','el','los','y','e','o','u','en','a','al','con','para','por']);
+  const keep=/^(I|II|III|IV|V|VI|IT|2D|3D|4\.0)$/;
+  return s.toLowerCase().split(' ').map((w,i)=>{const up=w.toUpperCase(),core=up.replace(/[(),:]/g,'');
+    if(keep.test(core))return up;if(i>0&&small.has(w))return w;
+    return w.replace(/^(\(?)(\p{L})/u,(m,a,b)=>a+b.toUpperCase())}).join(' ')}
+function fromLines(txt){const ord=['1.er','2.º','3.er','4.º','5.º','6.º'],groups=[],extra=[],map={};let opt=0;
+  for(const line of txt.trim().split('\n')){const m=line.trim().match(/^Año (\d) C(\d): (.*)$/);if(!m)continue;
+    const t=`${ord[m[1]-1]} año · ${m[2]==='1'?'1.er':'2.º'} cuatrimestre`;let g=map[t];if(!g){g=map[t]={t,i:[]};groups.push(g)}
+    for(const it of m[3].split(';').map(s=>s.trim()).filter(Boolean)){
+      if(TITLE_RX.test(it))continue;
+      if(EXTRA_RX.test(it)){extra.push([tc(it)]);continue}
+      const o=it.match(/^OPTATIVA \((\d+) MATERIAS?\)$/i);
+      if(o){for(let k=0;k<+o[1];k++)g.i.push(['Optativa '+(++opt)]);continue}
+      g.i.push([tc(it)])}}
+  return{groups,extra}}
+const U=(id,name,url,lines)=>({id,uni:'UADE',name,hours:false,src:'Plan publicado por UADE',url,...fromLines(lines)});
+const UADE_MAS=[
+U('uade-abogacia','Abogacía','https://www.uade.edu.ar/facultad-de-ciencias-juridicas-y-de-la-comunicacion/abogacia/plan-de-estudios/',`
+Año 1 C1: HISTORIA DEL DERECHO; INSTITUCIONES DE DERECHO PRIVADO I; TEORÍA GENERAL DEL DERECHO; ESTADO Y SOCIEDAD; LENGUAJE LÓGICA Y ARGUMENTACIÓN
+Año 1 C2: FILOSOFÍA Y ÉTICA; INTRODUCCIÓN A LOS SISTEMAS JURÍDICOS; DERECHO CONSTITUCIONAL; INSTITUCIONES DE DERECHO PRIVADO II; DERECHO PENAL I
+Año 2 C1: TEORÍA GENERAL DE LAS OBLIGACIONES; DERECHOS HUMANOS; DERECHO INTERNACIONAL PÚBLICO; DERECHO PENAL II; DERECHO PROCESAL, CIVIL Y COMERCIAL
+Año 2 C2: INGLÉS; DERECHO DE DAÑOS; PRÁCTICA Y ESTRATEGIA PROCESAL; DERECHO DEL TRABAJO Y DE LA SEGURIDAD SOCIAL; DERECHO PROCESAL PENAL
+Año 3 C1: TEORÍA GENERAL DE LOS CONTRATOS; PERSONAS JURÍDICAS PRIVADAS; FILOSOFÍA DEL DERECHO; DERECHO ADMINISTRATIVO; DERECHOS REALES
+Año 3 C2: METODOLOGÍA DE LA INVESTIGACIÓN JURÍDICA; TÍTULOS VALORES Y CONCURSOS; CONTRATOS CIVILES Y COMERCIALES; DERECHO FINANCIERO Y TRIBUTARIO; ECONOMÍA Y ANÁLISIS ECONÓMICO DEL DERECHO
+Año 4 C1: RESOLUCIÓN DE CONTROVERSIAS; DERECHO DE FAMILIA; DERECHO INFORMÁTICO Y DE LA PROPIEDAD INTELECTUAL; DERECHO INTERNACIONAL PRIVADO; DERECHO AMBIENTAL Y DE LOS RECURSOS NATURALES
+Año 4 C2: DERECHO DEL CONSUMIDOR; DERECHO ADUANERO, DE LA NAVEGACIÓN Y AERONÁUTICO; DERECHO DE SUCESIONES; PRÁCTICA Y ÉTICA PROFESIONAL; TRABAJO DE INTEGRACIÓN FINAL`),
+U('uade-contador','Contador Público','https://www.uade.edu.ar/facultad-de-ciencias-economicas/contador-publico/plan-de-estudios/',`
+Año 1 C1: ECONOMÍA; MATEMÁTICA EMPRESARIAL I; ADMINISTRACIÓN EMPRESARIAL I; INTRODUCCIÓN A LA CONTABILIDAD; INTRODUCCIÓN AL DERECHO
+Año 1 C2: HISTORIA ECONÓMICA MUNDIAL; MARKETING; INTRODUCCIÓN AL RÉGIMEN IMPOSITIVO; ESTADÍSTICA EMPRESARIAL I; OBLIGACIONES Y CONTRATOS
+Año 2 C1: ADMINISTRACIÓN EMPRESARIAL II; MODELOS CONTABLES Y MEDICIÓN; MATEMÁTICA EMPRESARIAL II; MICROECONOMÍA; OPTATIVA (1 MATERIA)
+Año 2 C2: CÁLCULO FINANCIERO; ESTADÍSTICA EMPRESARIAL II; SISTEMAS DE COSTOS; DERECHO SOCIETARIO; ESTADOS CONTABLES
+Año 3 C1: CONTABILIDAD GERENCIAL Y CONTROL PRESUPUESTARIO; IMPUESTOS A LA RENTA Y PATRIMONIO; MACROECONOMÍA; RÉGIMEN DEL TRABAJO Y LA SEGURIDAD SOCIAL; OPTATIVA (1 MATERIA)
+Año 3 C2: TÍTULOS VALORES Y CONCURSOS; TÓPICOS CONTABLES AVANZADOS; DISEÑO Y AUDITORÍA DE SISTEMAS DE INFORMACIÓN; TALLER DE PRÁCTICA DE INTEGRACIÓN; PRÁCTICA PROFESIONAL JURÍDICO CONTABLE
+Año 4 C1: IMPUESTOS A LOS CONSUMOS Y A LAS TRANSACCIONES; FINANZAS CORPORATIVAS I; SEMINARIO DE INCUMBENCIAS PROFESIONALES; GESTIÓN Y COSTOS; AUDITORÍA
+Año 4 C2: CONTABILIDAD INTERNACIONAL; PROCEDIMIENTO TRIBUTARIO Y AUDITORÍA FISCAL; GESTIÓN DE IT; PRÁCTICA PROFESIONAL SUPERVISADA; SEMINARIO DE INTEGRACIÓN FINAL`),
+U('uade-administracion','Licenciatura en Administración de Empresas','https://www.uade.edu.ar/facultad-de-ciencias-economicas/licenciatura-en-administracion-de-empresas/plan-de-estudios/',`
+Año 1 C1: ADMINISTRACIÓN EMPRESARIAL I; MARKETING; ESCRITURA Y ORALIDAD; INTRODUCCIÓN AL DERECHO; MATEMÁTICA EMPRESARIAL I
+Año 1 C2: ADMINISTRACIÓN EMPRESARIAL II; ESTADÍSTICA EMPRESARIAL I; GESTIÓN DE LAS PERSONAS EN LAS ORGANIZACIONES; CONTABILIDAD I; HISTORIA ECONÓMICA MUNDIAL
+Año 2 C1: MICROECONOMÍA; MATEMÁTICA EMPRESARIAL II; PLATAFORMAS Y NEGOCIOS WEB; DERECHO DEL TRABAJO INDIVIDUAL; DESARROLLO INTERNACIONAL DE NEGOCIOS
+Año 2 C2: OBLIGACIONES, CONTRATOS Y SOCIEDADES; MACROECONOMÍA; ESTADÍSTICA EMPRESARIAL II; DISEÑO Y AUDITORÍA DE SISTEMAS DE INFORMACIÓN; CONTABILIDAD GERENCIAL
+Año 3 C1: CÁLCULO FINANCIERO; SISTEMAS DE COSTOS; PROGRAMACIÓN OPERATIVA; OPTATIVA (2 MATERIAS)
+Año 3 C2: IMPUESTOS; GERENCIA DE OPERACIONES; LIDERAZGO Y NEGOCIACIÓN; FINANZAS CORPORATIVAS I; OPTATIVA (1 MATERIA)
+Año 4 C1: DIRECCIÓN ESTRATÉGICA; CONTROL DE GESTIÓN; NUEVAS TENDENCIAS EN ADMINISTRACIÓN; CONSULTORÍA; OPTATIVA (1 MATERIA)
+Año 4 C2: ANÁLISIS ESTRATÉGICO DE DATOS; DESARROLLO EMPRESARIAL; SIMULACIONES Y TOMA DE DECISIONES EN NEGOCIOS; TRABAJO INTEGRADOR FINAL EN ADMINISTRACIÓN; EXAMEN DE INGLÉS; OPTATIVA (1 MATERIA)`),
+U('uade-marketing','Licenciatura en Marketing','https://uade.edu.ar/facultad-de-ciencias-economicas/licenciatura-en-marketing/plan-de-estudios/',`
+Año 1 C1: ADMINISTRACIÓN EMPRESARIAL I; MARKETING; GESTIÓN DE LAS PERSONAS EN LAS ORGANIZACIONES; INTRODUCCIÓN AL DERECHO; MATEMÁTICA EMPRESARIAL I
+Año 1 C2: ADMINISTRACIÓN EMPRESARIAL II; ESTADÍSTICA EMPRESARIAL I; CONTABILIDAD I; ESCRITURA Y ORALIDAD; HISTORIA ECONÓMICA MUNDIAL
+Año 2 C1: COMPORTAMIENTO DE COMPRA Y CONSUMO; INTRODUCCIÓN A LA ECONOMÍA; INVESTIGACIÓN DE MERCADOS; PUBLICIDAD Y PROMOCIÓN; OPTATIVA (1 MATERIA)
+Año 2 C2: CONTABILIDAD GERENCIAL; COMUNICACIÓN MULTIMEDIAL; ESTADÍSTICA EMPRESARIAL II; LOGÍSTICA Y DISTRIBUCIÓN; PLATAFORMAS Y NEGOCIOS WEB
+Año 3 C1: OBLIGACIONES, CONTRATOS Y SOCIEDADES; DESARROLLO E INNOVACIÓN EN PRODUCTOS; ANÁLISIS DE DATOS DE MERCADO; SISTEMAS DE COSTOS; OPTATIVA (1 MATERIA)
+Año 3 C2: MARKETING ESTRATÉGICO; INTELIGENCIA DE NEGOCIOS Y ANALÍTICA DIGITAL; LIDERAZGO Y NEGOCIACIÓN; OPTATIVA (2 MATERIAS)
+Año 4 C1: DIRECCIÓN ESTRATÉGICA DE VENTAS; HERRAMIENTAS PARA ANÁLISIS FINANCIERO; ESTRATEGIAS DE PRECIO; DESARROLLO INTERNACIONAL DE NEGOCIOS; ANÁLISIS Y TOMA DE DECISIONES EN MARKETING
+Año 4 C2: ESTRATEGIA DE SERVICIOS; CONSULTORÍA; CONSTRUCCIÓN Y GESTIÓN DE MARCAS; TRABAJO INTEGRADOR FINAL EN MARKETING; EXAMEN DE INGLÉS; OPTATIVA (1 MATERIA)`),
+U('uade-comercio-int','Licenciatura en Comercio Internacional','https://www.uade.edu.ar/facultad-de-ciencias-economicas/licenciatura-en-comercio-internacional/plan-de-estudios/',`
+Año 1 C1: MATEMÁTICA EMPRESARIAL I; ADMINISTRACIÓN EMPRESARIAL I; INTRODUCCIÓN A LOS NEGOCIOS INTERNACIONALES; INTRODUCCIÓN AL DERECHO; MARKETING
+Año 1 C2: CONTABILIDAD I; COMERCIO INTERNACIONAL I; ESTADÍSTICA EMPRESARIAL I; ESCRITURA Y ORALIDAD; GEOGRAFÍA ECONÓMICA MUNDIAL Y ARGENTINA
+Año 2 C1: LOGÍSTICA INTERNACIONAL I; COMERCIO INTERNACIONAL II; MICROECONOMÍA; OBLIGACIONES Y CONTRATOS; INVESTIGACIÓN EN MERCADOS INTERNACIONALES
+Año 2 C2: OPERATIVA DEL COMERCIO INTERNACIONAL I; LOGÍSTICA INTERNACIONAL II; MACROECONOMÍA; OPERATIVA ADUANERA; CONTABILIDAD GERENCIAL
+Año 3 C1: OPERATIVA DEL COMERCIO INTERNACIONAL II; SISTEMAS DE COSTOS; DERECHO INTERNACIONAL; CLASIFICACIÓN ARANCELARIA; MARKETING INTERNACIONAL
+Año 3 C2: OPTATIVA (3 MATERIAS); ECONOMÍA INTERNACIONAL; MATEMÁTICA FINANCIERA
+Año 4 C1: OPTATIVA (1 MATERIA); INTEGRACIÓN Y COOPERACIÓN ECONÓMICA; DIRECCIÓN ESTRATÉGICA INTERNACIONAL; INTERNACIONALIZACIÓN DE SERVICIOS; FINANZAS CORPORATIVAS I
+Año 4 C2: NUEVAS TENDENCIAS EN NEGOCIOS INTERNACIONALES; ANÁLISIS ESTRATÉGICO DE DATOS; SISTEMAS DE GESTIÓN DE COMERCIO EXTERIOR; CONSULTORÍA; TRABAJO INTEGRADOR FINAL EN COMERCIO INTERNACIONAL; EXAMEN DE INGLÉS`),
+U('uade-rrhh','Licenciatura en Recursos Humanos','https://www.uade.edu.ar/facultad-de-ciencias-economicas/licenciatura-en-recursos-humanos/plan-de-estudios/',`
+Año 1 C1: ADMINISTRACIÓN EMPRESARIAL I; MARKETING; GESTIÓN DE LAS PERSONAS EN LAS ORGANIZACIONES; INTRODUCCIÓN AL DERECHO; MATEMÁTICA EMPRESARIAL I
+Año 1 C2: ADMINISTRACIÓN EMPRESARIAL II; ESTADÍSTICA EMPRESARIAL I; ESCRITURA Y ORALIDAD; CONTABILIDAD I; HISTORIA ECONÓMICA MUNDIAL
+Año 2 C1: INTRODUCCIÓN A LA ECONOMÍA; DERECHO DEL TRABAJO INDIVIDUAL; INTRODUCCIÓN A LA PSICOLOGÍA; FILOSOFÍA Y ÉTICA; SOCIOLOGÍA DE LA EMPRESA
+Año 2 C2: PSICOLOGÍA DEL TRABAJO; CONTABILIDAD GERENCIAL; HIGIENE, SEGURIDAD Y MEDIO AMBIENTE; LIDERAZGO Y NEGOCIACIÓN; GESTIÓN OPERATIVA DE PERSONAL
+Año 3 C1: DERECHO DEL TRABAJO COLECTIVO Y DE LA SEGURIDAD SOCIAL; EMPLEO Y SELECCIÓN DE PERSONAL; GERENCIA DE OPERACIONES; OPTATIVA (2 MATERIAS)
+Año 3 C2: CAPACITACIÓN Y DESARROLLO; COMUNICACIONES EN LA EMPRESA; GESTIÓN DE LA DIVERSIDAD DE LOS RECURSOS HUMANOS; OPTATIVA (2 MATERIAS)
+Año 4 C1: COACHING; ECONOMÍA LABORAL; GESTIÓN DE REMUNERACIONES Y BENEFICIOS; CONSULTORÍA; RELACIONES LABORALES
+Año 4 C2: ANALÍTICA DE DATOS PARA LA GESTIÓN DE RECURSOS HUMANOS; GESTIÓN INTERNACIONAL DE LOS RECURSOS HUMANOS; DIRECCIÓN ESTRATÉGICA DE RECURSOS HUMANOS; NUEVAS TENDENCIAS EN RECURSOS HUMANOS; TRABAJO INTEGRADOR FINAL EN RECURSOS HUMANOS; EXAMEN DE INGLÉS`),
+U('uade-ing-industrial','Ingeniería Industrial','https://www.uade.edu.ar/facultad-de-ingenieria-y-ciencias-exactas/ingenieria-industrial/plan-de-estudios/',`
+Año 1 C1: CÁLCULO I; QUÍMICA GENERAL; PENSAMIENTO CIENTÍFICO; ELEMENTOS DE ÁLGEBRA Y GEOMETRÍA; INTRODUCCIÓN A LA PROGRAMACIÓN
+Año 1 C2: CÁLCULO II; FÍSICA GENERAL; ÁLGEBRA; PROBABILIDAD Y ESTADÍSTICA; ADMINISTRACIÓN Y GESTIÓN DE ORGANIZACIONES
+Año 2 C1: CÁLCULO NUMÉRICO; ÓPTICA Y CALOR; COSTOS Y SISTEMAS CONTABLES; ELECTRICIDAD Y MAGNETISMO; ESTADÍSTICA Y CIENCIA DE DATOS PARA TOMA DE DECISIONES; SISTEMAS DE REPRESENTACIÓN GRÁFICA
+Año 2 C2: QUÍMICA GENERAL E INORGÁNICA; ELECTROTECNIA; FÍSICA DEL CONTINUO; DISEÑO ASISTIDO Y PROTOTIPADO INDUSTRIAL; GESTIÓN DE OPERACIONES I: ORGANIZACIÓN DE LA PRODUCCIÓN
+Año 3 C1: SISTEMAS EMPRESARIALES INTEGRADOS; MODELADO Y SIMULACIÓN DE PROCESOS I; GESTIÓN DE OPERACIONES II: ANÁLISIS DE PRODUCTIVIDAD; FUNDAMENTOS DE ECONOMÍA; SUSTENTABILIDAD, HIGIENE Y SEGURIDAD
+Año 3 C2: MODELADO Y SIMULACIÓN DE PROCESOS II; GESTIÓN DE OPERACIONES III: PROGRAMACIÓN Y CONTROL; ASPECTOS ÉTICOS Y LEGALES DE LA INGENIERÍA; GESTIÓN EMPRENDEDORA; OPTATIVA (1 MATERIA)
+Año 4 C1: GESTIÓN DE CALIDAD Y TECNOLOGÍAS DE CONTROL; OPERACIONES LOGÍSTICAS: CADENA DE ABASTECIMIENTO; ANÁLISIS FINANCIERO; MÁQUINAS ELÉCTRICAS; OPTATIVA (1 MATERIA)
+Año 4 C2: TECNOLOGÍA DE LOS MATERIALES; GESTIÓN DE CALIDAD, CERTIFICACIÓN Y MEJORA CONTINUA; TERMODINÁMICA; GESTIÓN COMERCIAL DE LAS ORGANIZACIONES; INSTALACIONES ELECTROMECÁNICAS
+Año 5 C1: TECNOLOGÍAS DE PROCESOS INDUSTRIALES; MECÁNICA DE LOS FLUIDOS; FORMULACIÓN Y EVALUACIÓN DE PROYECTOS PÚBLICOS Y PRIVADOS; TECNOLOGÍA MECÁNICA Y MECANISMOS; DISEÑO DE INSTALACIONES PRODUCTIVAS; PROYECTO FINAL DE INGENIERÍA INDUSTRIAL
+Año 5 C2: DIRECCIÓN ESTRATÉGICA Y DESARROLLO GERENCIAL; MÁQUINAS HIDRÁULICAS Y CIRCUITOS TERMOHIDRÁULICOS; MÁQUINAS TÉRMICAS; INDUSTRIA 4.0: ÚLTIMAS TENDENCIAS Y SU IMPACTO SOCIAL Y ECONÓMICO; PRÁCTICA PROFESIONAL SUPERVISADA; EXAMEN DE INGLÉS; OPTATIVA (1 MATERIA)`),
+U('uade-diseno-grafico','Licenciatura en Diseño Gráfico','https://www.uade.edu.ar/facultad-de-arquitectura-y-diseno/licenciatura-en-diseno-grafico/plan-de-estudios/',`
+Año 1 C1: PROBLEMÁTICAS DEL DISEÑO; TIPOGRAFÍA I; MORFOLOGÍA I; TECNOLOGÍA DIGITAL PARA EL DISEÑO; HISTORIA DEL DISEÑO GRÁFICO
+Año 1 C2: DISEÑO GRÁFICO I; DISEÑO DE INTERACCIÓN; SEMIÓTICA DEL DISEÑO; LABORATORIO DE TÉCNICAS VISUALES; FOTOGRAFÍA DIGITAL
+Año 2 C1: PUBLICACIÓN EDITORIAL; TIPOGRAFÍA II; MORFOLOGÍA II; ILUSTRACIÓN DIGITAL; LABORATORIO DE TÉCNICAS DIGITALES
+Año 2 C2: DISEÑO GRÁFICO II; TECNOLOGÍA GRÁFICA; CONTENIDOS AUDIOVISUALES; ANIMACIÓN 2D; INTRODUCCIÓN AL MARKETING
+Año 3 C1: PROYECTO EDITORIAL; DISEÑO DE LA INFORMACIÓN VISUAL; MODELADO 3D; ARTE CONTEMPORÁNEO, ESTÉTICA Y LENGUAJES COMBINADOS; OPTATIVA (1 MATERIA)
+Año 3 C2: DISEÑO GRÁFICO III; ANIMACIÓN GRÁFICA; SEMINARIO DE TÓPICOS DE AVANZADA I; OPTATIVA (2 MATERIAS)
+Año 4 C1: PROYECTO EMPRENDEDOR DE DISEÑO; DISEÑO DE PORFOLIO; DISEÑO ARQUIGRÁFICO; DISEÑO Y PENSAMIENTO COMPLEJO; SEMINARIO DE TÓPICOS DE AVANZADA II
+Año 4 C2: TRABAJO INTEGRADOR FINAL DE DISEÑO GRÁFICO; DISEÑO SOCIAL; DISEÑO DE PRODUCTOS Y ENVASES; PRINCIPIOS JURÍDICOS APLICADOS AL DISEÑO`),
+U('uade-psicologia','Licenciatura en Psicología','https://www.uade.edu.ar/facultad-de-ciencias-de-la-salud/licenciatura-en-psicologia/plan-de-estudios/',`
+Año 1 C1: INTRODUCCIÓN A LA PSICOLOGÍA (NEUROCIENCIAS Y NUEVAS TECNOLOGÍAS); PSICOLOGÍA SOCIAL; FUNDAMENTOS DE PSICOLOGÍA SISTÉMICA (ABORDAJE DE LA PAREJA Y LA FAMILIA); FUNDAMENTOS DE SOCIOLOGÍA Y ANTROPOLOGÍA; LENGUAJE, LÓGICA Y ARGUMENTACIÓN
+Año 1 C2: FUNDAMENTOS DE BIOLOGÍA Y NEUROFISIOLOGÍA (NEUROCIENCIAS); ESCUELAS EN PSICOLOGÍA; FILOSOFÍA; PSICOLOGÍA DEL DESARROLLO I (INFANCIA); INTRODUCCIÓN A LA EMPRESA
+Año 2 C1: FUNDAMENTOS DE PSICOLOGÍA COGNITIVA (MODELOS NEUROPSICOLÓGICOS); PSICOANÁLISIS I; HISTORIA DE LA CIVILIZACIÓN; INTRODUCCIÓN A LA ESTADÍSTICA; INICIACIÓN A LA COMPRENSIÓN DE LAS ARTES COMBINADAS
+Año 2 C2: DINÁMICA DE GRUPOS; PSICOPATOLOGÍA; PSICOLOGÍA DE LOS VÍNCULOS LABORALES; METODOLOGÍA DE LA INVESTIGACIÓN PSICOLÓGICA; INGLÉS I
+Año 3 C1: INTRODUCCIÓN A LA INFORMÁTICA (PROCESAMIENTO DE DATOS EN SALUD); INGLÉS II; PSICOLOGÍA DEL DESARROLLO II (ADOLESCENCIA); PSICOLOGÍA INSTITUCIONAL (NEUROMARKETING Y ORGANIZACIONES); PSICOANÁLISIS II
+Año 3 C2: PSICOLOGÍA DEL DESARROLLO III (ADULTEZ Y ENVEJECIMIENTO); GERENCIA DE RECURSOS HUMANOS; TEORÍA Y TÉCNICA DE EXPLORACIÓN Y DIAGNÓSTICO (TÉCNICAS PSICOMÉTRICAS Y NEUROPSICOLÓGICAS); PSICOPATOLOGÍAS ACTUALES; EVALUACIÓN DE LOS VÍNCULOS INTERPERSONALES
+Año 4 C1: PSICOLOGÍA Y SALUD PÚBLICA (APORTES DE LA PSICONEUROINMUNOENDOCRINOLOGÍA); PSICOLOGÍA CLÍNICA; PSICOANÁLISIS: ESCUELA INGLESA Y FRANCESA; TEORÍA Y TÉCNICA DE EXPLORACIÓN Y DIAGNÓSTICO: TÉCNICAS PROYECTIVAS; PSICOLOGÍA EDUCACIONAL Y ORIENTACIÓN VOCACIONAL; TEORÍA Y TÉCNICA DE SELECCIÓN DE PERSONAL
+Año 4 C2: DISEÑOS DE INVESTIGACIÓN; MÉTODOS PSICOTERAPÉUTICOS; PSICOLOGÍA JURÍDICA; PROBLEMAS ÉTICOS Y DEONTOLÓGICOS DEL EJERCICIO PROFESIONAL; PSICOFARMACOLOGÍA PARA PSICÓLOGOS (NEUROCIENCIA APLICADA); PRÁCTICAS PROFESIONALES SUPERVISADAS; TRABAJO DE INTEGRACIÓN FINAL`),
+U('uade-economia','Licenciatura en Economía','https://www.uade.edu.ar/facultad-de-ciencias-economicas/licenciatura-en-economia/plan-de-estudios/',`
+Año 1 C1: INTRODUCCIÓN A LA ECONOMÍA; MATEMÁTICA I; CONTABILIDAD I; INTRODUCCIÓN A LAS FINANZAS; ADMINISTRACIÓN EMPRESARIAL I
+Año 1 C2: FILOSOFÍA Y ÉTICA; HISTORIA ECONÓMICA MUNDIAL; ESTADÍSTICA I; INTRODUCCIÓN AL DERECHO; SISTEMA FINANCIERO INTERNACIONAL
+Año 2 C1: MATEMÁTICA II; ESTADÍSTICA II; CÁLCULO FINANCIERO; MICROECONOMÍA PARA ECONOMISTAS; HISTORIA DEL PENSAMIENTO ECONÓMICO
+Año 2 C2: MICROECONOMÍA SUPERIOR; MATEMÁTICA III; MACROECONOMÍA PARA ECONOMISTAS; ECONOMETRÍA; OPTATIVA (1 MATERIA)
+Año 3 C1: ECONOMÍA MATEMÁTICA; EVALUACIÓN DE PROYECTOS; MACROECONOMÍA SUPERIOR; ECONOMÍA INTERNACIONAL REAL; OPTATIVA (1 MATERIA)
+Año 3 C2: ORGANIZACIÓN INDUSTRIAL; ECONOMÍA DEL RIESGO Y DE LA INFORMACIÓN; ECONOMÍA MONETARIA; TALLER DE CONSTRUCCIÓN DE INDICADORES ECONÓMICOS; OPTATIVA (1 MATERIA)
+Año 4 C1: PROGRAMACIÓN PARA ECONOMISTAS; FINANZAS PÚBLICAS; ECONOMETRÍA APLICADA; ECONOMÍA INTERNACIONAL MONETARIA; OPTATIVA (1 MATERIA)
+Año 4 C2: POLÍTICA MONETARIA Y FISCAL; CRECIMIENTO Y DESARROLLO ECONÓMICO; TÓPICOS DE AVANZADA EN ECONOMÍA; POLÍTICA ECONÓMICA ARGENTINA; TRABAJO DE INVESTIGACIÓN FINAL EN ECONOMÍA; EXAMEN DE INGLÉS`)
+];
 const PLANS=[
 {id:'uade-ing-inf',uni:'UADE',name:'Ingeniería en Informática',hours:false,
  src:'Plan publicado por UADE',url:'https://www.uade.edu.ar/facultad-de-ingenieria-y-ciencias-exactas/ingenieria-en-informatica/plan-de-estudios/',
@@ -203,6 +327,8 @@ const PLANS=[
  {t:'Asignaturas específicas de Traductorado',i:T(['Lengua I: Gramática','Traducción I: Historia de la traducción y traducción técnica','Derecho I (en lengua extranjera)','Fonología de la lengua extranjera I','Lengua II: Lingüística','Traducción II: Técnicas de traducción, traducción jurídica básica','Derecho II (en lengua extranjera)','Fonología de la lengua extranjera II','Lengua y Derecho I','Traducción III: Traducción jurídica','Interpretación I','Lengua y Derecho II','Traducción IV: Traducción jurídica y económico-empresarial','Interpretación II','Contabilidad, Economía y Finanzas I (en español)','Contabilidad, Economía y Finanzas II (en lengua extranjera)','Régimen Legal de la Traducción y del Traductor Público','Lengua Española I','Lengua Española II','Estudios Lingüísticos Contrastivos','Traducción Inversa','Taller de Traducción e Interpretación Consecutiva'])},
  {t:'Asignaturas jurídicas (comunes con Abogacía)',i:T(['Elementos de Derecho Civil (Parte General)','Elementos de Derecho Constitucional','Obligaciones Civiles y Comerciales','Elementos de Derecho Comercial','Elementos de Derechos Reales','Contratos Civiles y Comerciales','Derecho de Familia y Sucesiones','Sociedades Civiles y Comerciales','Elementos de Derecho Procesal Civil y Comercial','Elementos de Derecho Penal y de Procesal Penal'])}],
  extra:[]}
+,
+...UADE_MAS
 ];
 
 /* ---------- Supabase ---------- */
@@ -299,13 +425,42 @@ function opts(sel,list){sel.innerHTML=list.map(([v,t])=>`<option value="${esc(v)
 function fillSetup(c){const unis=[...new Set(PLANS.map(p=>p.uni))];opts($('#sUni'),unis.map(u=>[u,u]));
   const p=c&&PLANS.find(x=>x.id===c.plan);
   if(p)$('#sUni').value=p.uni;fillCar();
-  if(p){$('#sCar').value=p.id;fillSub();if(c.orient&&p.orient)$('#sOri').value=c.orient;if(c.idioma&&p.idiomas)$('#sIdi').value=c.idioma}}
-function fillCar(){opts($('#sCar'),PLANS.filter(p=>p.uni===$('#sUni').value).map(p=>[p.id,p.name]));fillSub()}
-function fillSub(){const p=PLANS.find(x=>x.id===$('#sCar').value);
+  if(p){setCar(p.id);if(c.orient&&p.orient)$('#sOri').value=c.orient;if(c.idioma&&p.idiomas)$('#sIdi').value=c.idioma}}
+
+/* Buscador de carrera: se escribe parte del nombre y aparecen las carreras de la universidad elegida */
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+let carOpts=[],carIdx=-1;
+function hideSub(){$('#lOri').hidden=true;$('#lIdi').hidden=true}
+function carMatches(){const words=norm($('#sCarQ').value).split(/\s+/).filter(Boolean);
+  return PLANS.filter(p=>p.uni===$('#sUni').value&&words.every(w=>norm(p.name).includes(w)))
+    .sort((a,b)=>a.name.localeCompare(b.name,'es'))}
+function closeCarList(){$('#sCarList').hidden=true;$('#sCarQ').setAttribute('aria-expanded','false');$('#sCarQ').removeAttribute('aria-activedescendant')}
+function openCarList(){const list=$('#sCarList');carOpts=carMatches();carIdx=carOpts.length?0:-1;
+  list.innerHTML=carOpts.length?carOpts.map((p,i)=>`<li role="option" id="co${i}" data-id="${esc(p.id)}" aria-selected="${i===carIdx}">${esc(p.name)}</li>`).join('')
+    :'<li class="none">No encontramos esa carrera en esta universidad</li>';
+  list.hidden=false;$('#sCarQ').setAttribute('aria-expanded','true');markCar()}
+function markCar(){[...$('#sCarList').querySelectorAll('li[role=option]')].forEach((li,i)=>li.setAttribute('aria-selected',i===carIdx));
+  const cur=carIdx>=0&&document.getElementById('co'+carIdx);
+  if(cur){$('#sCarQ').setAttribute('aria-activedescendant',cur.id);cur.scrollIntoView({block:'nearest'})}}
+function setCar(id){const p=PLANS.find(x=>x.id===id);$('#sCar').value=p?p.id:'';$('#sCarQ').value=p?p.name:'';
+  closeCarList();$('#sErr').textContent='';if(p)fillSub();else hideSub()}
+function fillCar(){$('#sCar').value='';$('#sCarQ').value='';closeCarList();hideSub()}
+function fillSub(){const p=PLANS.find(x=>x.id===$('#sCar').value);if(!p){hideSub();return}
   $('#lOri').hidden=!p.orient;if(p.orient)opts($('#sOri'),Object.entries(p.orient).map(([k,o])=>[k,o.label]));
   $('#lIdi').hidden=!p.idiomas;if(p.idiomas)opts($('#sIdi'),p.idiomas.map(i=>[i,i]));}
-$('#sUni').onchange=fillCar;$('#sCar').onchange=fillSub;
+$('#sUni').onchange=fillCar;
+$('#sCarQ').addEventListener('input',()=>{$('#sCar').value='';hideSub();openCarList()});
+$('#sCarQ').addEventListener('focus',()=>{if(!$('#sCar').value)openCarList()});
+$('#sCarQ').addEventListener('click',()=>{if($('#sCarList').hidden)openCarList()});
+$('#sCarQ').addEventListener('blur',()=>setTimeout(closeCarList,150));
+$('#sCarQ').addEventListener('keydown',e=>{const open=!$('#sCarList').hidden;
+  if(e.key==='ArrowDown'){e.preventDefault();if(!open)return openCarList();if(carOpts.length){carIdx=(carIdx+1)%carOpts.length;markCar()}}
+  else if(e.key==='ArrowUp'){e.preventDefault();if(open&&carOpts.length){carIdx=(carIdx-1+carOpts.length)%carOpts.length;markCar()}}
+  else if(e.key==='Enter'&&open&&carIdx>=0){e.preventDefault();setCar(carOpts[carIdx].id)}
+  else if(e.key==='Escape'){closeCarList()}});
+$('#sCarList').addEventListener('mousedown',e=>{const li=e.target.closest('li[data-id]');if(!li)return;e.preventDefault();setCar(li.dataset.id)});
 $('#fSetup').addEventListener('submit',async e=>{e.preventDefault();const p=PLANS.find(x=>x.id===$('#sCar').value);
+  if(!p){$('#sErr').textContent='Elegí tu carrera de la lista: escribí parte del nombre y tocá la que corresponde.';$('#sCarQ').focus();return}
   const career={plan:p.id,orient:p.orient?$('#sOri').value:null,idioma:p.idiomas?$('#sIdi').value:null};
   try{await actualizarEstudiante({plan:career.plan,orientacion:career.orient,idioma:career.idioma});cur.career=career;route()}
   catch(x){console.error(x);toast('No se pudo guardar la carrera. Probá de nuevo.')}});
