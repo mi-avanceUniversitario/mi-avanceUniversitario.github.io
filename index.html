@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi avance de carrera</title>
+<meta name="claude:search" content="Herramienta para que un estudiante universitario cree su perfil, elija su universidad y carrera, marque las materias aprobadas y vea el porcentaje que le falta para recibirse, por materias y por horas. Incluye planes de UADE y UBA. Estilo informe sobrio con la cifra principal sobre un bloque amarillo. Similar a un tracker de avance académico o plan de estudios interactivo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: claro y práctico, como un informe académico personal.
+   IDEA: la libreta universitaria / analítico de materias.
+   PICTURE: la cifra "te falta X%" sobre un bloque amarillo, con barras de avance.
+   COLOUR and TYPE: blanco, tinta #101418, amarillo #ffd84a solo detrás de la cifra, pizarra; Manrope.
+   LAYOUT: cifra primero, medidores al lado, materias por año/ciclo debajo. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5b6670,#9aa6b1);--line:light-dark(#e3e7eb,#2a323a);--card:light-dark(#f6f8f9,#171d23);--y:#ffd84a;--ok:light-dark(#101418,#ffd84a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1100px;margin:0 auto}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0}h1{font-size:clamp(30px,4vw,44px);font-weight:800}h2{font-size:22px;font-weight:700}
+.mute{color:var(--mute)}.small{font-size:13px}[hidden]{display:none!important}
+button,input,select{font:inherit;font-size:16px}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+label.f{display:grid;gap:6px;font-weight:600;font-size:14px}
+input[type=text],input[type=password],select{min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.top{border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:18px}
+.who{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+</style>
+<header class="top band" style="padding-block:14px">
+  <div class="wrap">
+    <div class="brand">Mi avance de carrera</div>
+    <div class="who" id="who" hidden><span id="whoName" class="mute"></span><button class="btn ghost" id="logout" type="button">Salir</button></div>
+  </div>
+</header>
+
+<style>
+.panel{max-width:460px;margin:0 auto;display:grid;gap:18px}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line)}
+.tabs button{min-height:44px;padding:0 14px;border:0;background:none;color:var(--mute);font-weight:700;cursor:pointer;border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--y)}
+.err{color:#c2412d;font-weight:600;min-height:1.4em;margin:0}
+</style>
+<section class="band" id="vAuth" hidden>
+  <div class="panel">
+    <h1>Mirá cuánto te falta para recibirte</h1>
+    <p class="mute" style="margin:0">Creá tu perfil, cargá tus materias una sola vez y la próxima vez que entres vas a tener todo como lo dejaste.</p>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tLogin" aria-selected="true">Ingresar</button>
+      <button type="button" role="tab" id="tReg" aria-selected="false">Crear cuenta</button>
+    </div>
+    <form id="fAuth" class="panel" style="gap:14px" autocomplete="off">
+      <label class="f">DNI<input type="text" id="aDni" inputmode="numeric" maxlength="8" placeholder="Solo números"></label>
+      <label class="f" id="lUser" hidden>Usuario<input type="text" id="aUser" maxlength="40"></label>
+      <label class="f" id="lPass" hidden>Contraseña<input type="password" id="aPass" autocomplete="new-password"></label>
+      <p class="err" id="aErr"></p>
+      <button class="btn" id="aBtn">Ingresar</button>
+    </form>
+    <p class="small mute" style="margin:0">Los perfiles se guardan solo en este navegador: desde otro dispositivo no vas a ver tus datos.</p>
+    <p class="err small" id="noStore" hidden>Este navegador no permite guardar datos. Vas a poder usar la página, pero no se va a guardar nada al salir.</p>
+  </div>
+</section>
+
+<section class="band" id="vSetup" hidden>
+  <form class="panel" id="fSetup">
+    <h1>Elegí tu carrera</h1>
+    <p class="mute" style="margin:0">Esto se elige una sola vez. Después vas a marcar las materias que ya aprobaste.</p>
+    <label class="f">Universidad<select id="sUni" required></select></label>
+    <label class="f">Carrera<select id="sCar" required></select></label>
+    <label class="f" id="lOri" hidden>Orientación<select id="sOri"></select></label>
+    <label class="f" id="lIdi" hidden>Idioma<select id="sIdi"></select></label>
+    <button class="btn">Empezar</button>
+  </form>
+</section>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:stretch;margin-top:18px}
+.slab{background:var(--y);color:#101418;border-radius:16px;padding:clamp(20px,3vw,32px);display:grid;align-content:center;gap:4px}
+.slab .big{font-size:clamp(64px,11vw,120px);font-weight:800;line-height:.95;letter-spacing:-.02em}
+.slab .lbl{font-size:18px;font-weight:700}
+.meters{display:grid;gap:18px;align-content:center}
+.meter .row{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.meter .row span:last-child{white-space:nowrap}
+.bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .4s}
+.note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:18px}
+.src{margin-top:10px}.src a{color:inherit}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="vDash" hidden>
+  <div class="wrap">
+    <p class="mute" id="dUni" style="margin:0 0 4px;font-weight:600"></p>
+    <h1 id="dCar"></h1>
+    <div class="note" id="dFirst" hidden>
+      <span><b>Primer paso:</b> marcá todas las materias que ya aprobaste. Después solo vas a sumar las nuevas.</span>
+      <button class="btn" id="dFirstOk" type="button">Listo, ya las marqué</button>
+    </div>
+    <div class="hero">
+      <div class="slab">
+        <span class="lbl">Te falta</span>
+        <span class="big" id="dFalta">100%</span>
+        <span class="lbl" id="dFaltaSub">para recibirte</span>
+      </div>
+      <div class="meters">
+        <div class="meter"><div class="row"><span>Por materias</span><span id="mMat"></span></div><div class="bar"><i id="bMat"></i></div></div>
+        <div class="meter"><div class="row"><span>Por horas</span><span id="mHor"></span></div><div class="bar"><i id="bHor"></i></div></div>
+        <p class="small mute src" id="dSrc"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px;margin-top:14px}
+.grp{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card)}
+.grp h3{font-size:16px;display:flex;justify-content:space-between;gap:10px}
+.grp h3 span{color:var(--mute);font-weight:600;white-space:nowrap}
+.grp ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:2px}
+.it{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 6px;border-radius:8px;cursor:pointer}
+.it:hover{background:var(--line)}
+.it input{width:22px;height:22px;flex:none;accent-color:#101418}
+.it .n{flex:1}.it .h{color:var(--mute);font-size:13px;white-space:nowrap}
+.it input:checked~.n{text-decoration:line-through;text-decoration-color:var(--y);text-decoration-thickness:3px;color:var(--mute)}
+.extra{margin-top:30px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .it input{accent-color:#ffd84a}}
+:root[data-theme=dark] .it input{accent-color:#ffd84a}
+</style>
+<section class="band" id="vList" hidden style="padding-top:0">
+  <div class="wrap">
+    <h2>Materias del plan</h2>
+    <p class="mute small" style="margin:6px 0 0">Tildá cada materia que aprobaste. Se guarda sola.</p>
+    <div class="groups" id="gList"></div>
+    <div class="extra" id="xWrap">
+      <h2>Requisitos aparte</h2>
+      <p class="mute small" style="margin:6px 0 0">No cuentan en el porcentaje, pero también son necesarios para recibirte.</p>
+      <div class="groups"><div class="grp"><h3>Otros requisitos <span id="xCount"></span></h3><ul id="xList"></ul></div></div>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+/* ---------- Planes de estudio ---------- */
+const T=(names,h)=>names.map(n=>[n,h]);
+const PLANS=[
+{id:'uade-ing-inf',uni:'UADE',name:'Ingeniería en Informática',hours:false,
+ src:'Plan publicado por UADE',url:'https://www.uade.edu.ar/facultad-de-ingenieria-y-ciencias-exactas/ingenieria-en-informatica/plan-de-estudios/',
+ groups:[
+ {t:'1.er año · 1.er cuatrimestre',i:T(['Fundamentos de Informática','Sistemas de Información I','Pensamiento Crítico y Comunicación','Teoría de Sistemas','Elementos de Álgebra y Geometría'])},
+ {t:'1.er año · 2.º cuatrimestre',i:T(['Programación I','Sistemas de Representación','Fundamentos de Química','Arquitectura de Computadores','Matemática Discreta','Álgebra'])},
+ {t:'2.º año · 1.er cuatrimestre',i:T(['Programación II','Sistemas de Información II','Sistemas Operativos','Física I','Cálculo I'])},
+ {t:'2.º año · 2.º cuatrimestre',i:T(['Programación III','Paradigma Orientado a Objetos','Fundamentos de Telecomunicaciones','Ingeniería de Datos I','Cálculo II'])},
+ {t:'3.er año · 1.er cuatrimestre',i:T(['Proceso de Desarrollo de Software','Seminario de Integración Profesional','Teleinformática y Redes','Ingeniería de Datos II','Probabilidad y Estadística'])},
+ {t:'3.er año · 2.º cuatrimestre',i:T(['Aplicaciones Interactivas','Ingeniería de Software','Física II','Teoría de la Computación','Estadística Avanzada'])},
+ {t:'4.º año · 1.er cuatrimestre',i:T(['Desarrollo de Aplicaciones I','Dirección de Proyectos Informáticos','Ciencia de Datos','Seguridad e Integridad de la Información','Modelado y Simulación'])},
+ {t:'4.º año · 2.º cuatrimestre',i:T(['Desarrollo de Aplicaciones II','Evaluación de Proyectos Informáticos','Inteligencia Artificial','Tecnología y Medio Ambiente','Optativa 1'])},
+ {t:'5.º año · 1.er cuatrimestre',i:T(['Arquitectura de Aplicaciones','Tendencias Tecnológicas','Proyecto Final de Ingeniería en Informática','Calidad de Software','Optativa 2'])},
+ {t:'5.º año · 2.º cuatrimestre',i:T(['Negocios Tecnológicos','Tecnología e Innovación','Derecho Informático','Optativa 3'])}],
+ extra:T(['Examen de Inglés','Práctica Profesional Supervisada'])},
+{id:'uade-lgti',uni:'UADE',name:'Licenciatura en Gestión de Tecnología de la Información',hours:false,
+ src:'Plan publicado por UADE',url:'https://uade.edu.ar/facultad-de-ingenieria-y-ciencias-exactas/licenciatura-en-gestion-de-tecnologia-de-la-informacion/plan-de-estudios/',
+ groups:[
+ {t:'1.er año · 1.er cuatrimestre',i:T(['Introducción a la Algoritmia','Sistemas de Información I','Arquitectura de Computadores','Marketing','Diseño y Desarrollo Web'])},
+ {t:'1.er año · 2.º cuatrimestre',i:T(['Algoritmos y Estructuras de Datos I','Sistemas de Información II','Sistemas Operativos','Matemática Discreta','Testing de Aplicaciones'])},
+ {t:'2.º año · 1.er cuatrimestre',i:T(['Algoritmos y Estructuras de Datos II','Paradigma Orientado a Objetos','Redes de Datos','Fundamentos de Economía','Gestión de Personas en Organizaciones de Tecnología'])},
+ {t:'2.º año · 2.º cuatrimestre',i:T(['Diseño y Análisis de Algoritmos','Dirección de Proyectos de Tecnología','Ingeniería de Datos I','Ingeniería de Software','Liderazgo y Negociación'])},
+ {t:'3.er año · 1.er cuatrimestre',i:T(['Aplicaciones Interactivas','Proceso de Desarrollo de Software','Seguridad e Integridad de la Información','Probabilidad y Estadística','Optativa 1'])},
+ {t:'3.er año · 2.º cuatrimestre',i:T(['Seminario de Gestión de Tecnología','Ingeniería de Datos II','Evaluación de Proyectos de Tecnología','Estadística Avanzada','Optativa 2'])},
+ {t:'4.º año · 1.er cuatrimestre',i:T(['Desarrollo de Aplicaciones I','Seguridad de Procesos y Aplicaciones','Ciencia de Datos','Tendencias Tecnológicas','Optativa 3'])},
+ {t:'4.º año · 2.º cuatrimestre',i:T(['Desarrollo de Aplicaciones II','Tecnología e Innovación','Negocios Tecnológicos','Derecho Informático','Optativa 4'])}],
+ extra:T(['Examen de Inglés'])},
+{id:'uba-antro',uni:'UBA',name:'Licenciatura en Ciencias Antropológicas',hours:true,
+ src:'Plan 2023 · Facultad de Filosofía y Letras',url:'https://academica.filo.uba.ar/sites/academica.filo.uba.ar/files/CA0B46~1.PDF',
+ groups:[
+ {t:'Ciclo Básico Común (CBC)',i:T(['Introducción al Conocimiento de la Sociedad y el Estado','Introducción al Pensamiento Científico','Antropología','Filosofía','Electiva CBC 1 (Semiología, Economía, Sociología o Psicología)','Electiva CBC 2 (Semiología, Economía, Sociología o Psicología)'],64)},
+ {t:'Ciclo de Formación General',i:T(['Epistemología de las Ciencias Sociales','Historia y Teoría de la Antropología I','Historia y Teoría de la Antropología II','Problemas de Antropología Social y Política','Problemas de Antropología Económica','Problemas de Antropología Simbólica','Antropología Biológica','Introducción a la Arqueología','Arqueología, Legislación y Comunidad'],96)}],
+ orient:{
+  socio:{label:'Antropología Sociocultural',groups:[{t:'Formación Orientada · Sociocultural',i:[
+   ...T(['Sociedades, Culturas y Estados en América Prehispánica y Colonial','Pueblos Indígenas Americanos','Procesos Culturales, Folklore y Prácticas Subalternas','Antropología Lingüística','Teoría Social','Teorías de la Subjetividad'],96),
+   ['Metodología e Investigación Antropológica (anual)',192],
+   ...T(['Electiva 1 (Enfoque cuantitativo o Ejercicio profesional)','Electiva 2 (área temática)','Electiva 3 (misma área temática)','Electiva 4 (libre)'],96),
+   ['Seminario de orientación sociocultural',64],['Seminario PST',64],['Seminario de Investigación en Antropología Sociocultural (anual)',128]]}]},
+  arqueo:{label:'Arqueología',groups:[{t:'Formación Orientada · Arqueología',i:[
+   ...T(['Arqueología de África, Eurasia y Oceanía','Arqueología Americana y Argentina I','Arqueología Americana y Argentina II','Arqueología Argentina','Materiales Arqueológicos y sus Tecnologías','Geología para Arqueólogos','Teorías Arqueológicas Contemporáneas','Modelos y Métodos de Análisis en Arqueología','Metodología y Técnicas de la Investigación Arqueológica','Métodos Cuantitativos en Arqueología'],96),
+   ...T(['Electiva de orientación 1','Electiva de orientación 2'],96),
+   ['Seminario de orientación arqueología',64],['Seminario PST',64],['Seminario de Investigación en Arqueología, Trabajo de Campo y Laboratorio (anual)',128]]}]}},
+ extra:[...T(['Idioma sajón · nivel elemental','Idioma sajón · nivel medio','Idioma sajón · nivel superior','Idioma latino · nivel elemental','Idioma latino · nivel medio','Idioma latino · nivel superior'],64),['Tesis de licenciatura',160]]},
+{id:'uba-trad',uni:'UBA',name:'Traductorado Público',hours:false,idiomas:['Alemán','Francés','Inglés','Italiano','Portugués'],
+ src:'Plan 2008 · Facultad de Derecho',url:'https://www.derecho.uba.ar/academica/carreras_grado/traductorado_materias.php',
+ groups:[
+ {t:'Ciclo Básico Común (CBC)',i:T(['Sociología','Sociedad y Estado','Pensamiento Científico','Semiología','DDHH y Derecho Constitucional','Derecho Privado'])},
+ {t:'Asignaturas específicas de Traductorado',i:T(['Lengua I: Gramática','Traducción I: Historia de la traducción y traducción técnica','Derecho I (en lengua extranjera)','Fonología de la lengua extranjera I','Lengua II: Lingüística','Traducción II: Técnicas de traducción, traducción jurídica básica','Derecho II (en lengua extranjera)','Fonología de la lengua extranjera II','Lengua y Derecho I','Traducción III: Traducción jurídica','Interpretación I','Lengua y Derecho II','Traducción IV: Traducción jurídica y económico-empresarial','Interpretación II','Contabilidad, Economía y Finanzas I (en español)','Contabilidad, Economía y Finanzas II (en lengua extranjera)','Régimen Legal de la Traducción y del Traductor Público','Lengua Española I','Lengua Española II','Estudios Lingüísticos Contrastivos','Traducción Inversa','Taller de Traducción e Interpretación Consecutiva'])},
+ {t:'Asignaturas jurídicas (comunes con Abogacía)',i:T(['Elementos de Derecho Civil (Parte General)','Elementos de Derecho Constitucional','Obligaciones Civiles y Comerciales','Elementos de Derecho Comercial','Elementos de Derechos Reales','Contratos Civiles y Comerciales','Derecho de Familia y Sucesiones','Sociedades Civiles y Comerciales','Elementos de Derecho Procesal Civil y Comercial','Elementos de Derecho Penal y de Procesal Penal'])}],
+ extra:[]}
+];
+
+/* ---------- Utilidades ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const pct=(a,b)=>b?Math.round(a/b*1000)/10:0;
+const fmt=n=>String(n).replace('.',',');
+async function hash(s){
+  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  catch(e){let h=5381;for(const c of s)h=(h*33^c.charCodeAt(0))>>>0;return'f'+h.toString(16)}
+}
+
+/* ---------- Almacenamiento ---------- */
+/* Cuentas guardadas por DNI (clave primaria): users[dni] = {dni, user, hash, career, done, first} */
+const KEY='avance-carrera.v2';
+let db={users:{},session:null},canStore=true;
+try{const r=localStorage.getItem(KEY);if(r)db=JSON.parse(r);if(!db.users)db.users={}}catch(e){canStore=false}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+const me=()=>db.session&&db.users[db.session];
+
+function planOf(u){
+  const p=PLANS.find(x=>x.id===u.career.plan);if(!p)return null;
+  const groups=[...p.groups,...(p.orient?p.orient[u.career.orient].groups:[])];
+  const add=(n,h)=>({id:p.id+':'+slug(n),n,h});
+  return{p,groups:groups.map(g=>({t:g.t,i:g.i.map(([n,h])=>add(n,h))})),extra:p.extra.map(([n,h])=>add(n,h))};
+}
+
+/* ---------- Vistas ---------- */
+function show(v){for(const id of['vAuth','vSetup','vDash','vList'])$('#'+id).hidden=!v.includes(id);
+  const u=me();$('#who').hidden=!u;if(u)$('#whoName').textContent=u.user||db.session;}
+function route(){const u=me();if(!u){show(['vAuth']);$('#noStore').hidden=canStore;return}
+  if(!u.career){fillSetup();show(['vSetup']);return}renderDash();show(['vDash','vList']);}
+
+/* Ingreso / registro */
+let mode='login';
+function setMode(m){mode=m;$('#tLogin').setAttribute('aria-selected',m==='login');$('#tReg').setAttribute('aria-selected',m==='reg');
+  $('#aBtn').textContent=m==='login'?'Ingresar':'Crear cuenta';$('#lUser').hidden=$('#lPass').hidden=m==='login';$('#aErr').textContent=''}
+$('#tLogin').onclick=()=>setMode('login');$('#tReg').onclick=()=>setMode('reg');
+$('#fAuth').addEventListener('submit',async e=>{e.preventDefault();
+  const err=t=>{$('#aErr').textContent=t};
+  const dni=$('#aDni').value.replace(/\D/g,'');
+  if(!/^\d{7,8}$/.test(dni))return err('Escribí un DNI válido: 7 u 8 números, sin puntos.');
+  if(mode==='reg'){
+    const name=$('#aUser').value.trim(),pass=$('#aPass').value;
+    if(!name)return err('Escribí un usuario.');
+    if(pass.length<4)return err('La contraseña tiene que tener al menos 4 caracteres.');
+    if(db.users[dni])return err('Ya existe una cuenta con ese DNI.');
+    db.users[dni]={dni,user:name,hash:await hash(dni+'|'+pass),career:null,done:[],first:true};db.session=dni}
+  else{if(!db.users[dni])return err('No hay ninguna cuenta con ese DNI. Creá una en "Crear cuenta".');db.session=dni}
+  save();$('#fAuth').reset();route();});
+$('#logout').onclick=()=>{db.session=null;save();setMode('login');route()};
+
+/* Elegir carrera */
+function opts(sel,list){sel.innerHTML=list.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('')}
+function fillSetup(){const unis=[...new Set(PLANS.map(p=>p.uni))];opts($('#sUni'),unis.map(u=>[u,u]));fillCar()}
+function fillCar(){opts($('#sCar'),PLANS.filter(p=>p.uni===$('#sUni').value).map(p=>[p.id,p.name]));fillSub()}
+function fillSub(){const p=PLANS.find(x=>x.id===$('#sCar').value);
+  $('#lOri').hidden=!p.orient;if(p.orient)opts($('#sOri'),Object.entries(p.orient).map(([k,o])=>[k,o.label]));
+  $('#lIdi').hidden=!p.idiomas;if(p.idiomas)opts($('#sIdi'),p.idiomas.map(i=>[i,i]));}
+$('#sUni').onchange=fillCar;$('#sCar').onchange=fillSub;
+$('#fSetup').addEventListener('submit',e=>{e.preventDefault();const p=PLANS.find(x=>x.id===$('#sCar').value);
+  me().career={plan:p.id,orient:p.orient?$('#sOri').value:null,idioma:p.idiomas?$('#sIdi').value:null};save();route();});
+
+/* Panel de avance */
+function item(x,done){return`<li><label class="it"><input type="checkbox" data-id="${esc(x.id)}"${done.has(x.id)?' checked':''}><span class="n">${esc(x.n)}</span>${x.h?`<span class="h">${x.h} h</span>`:''}</label></li>`}
+function renderDash(){const u=me(),P=planOf(u);if(!P){u.career=null;save();route();return}
+  const done=new Set(u.done),p=P.p;
+  $('#dUni').textContent=p.uni+(u.career.orient?' · Orientación '+p.orient[u.career.orient].label:'')+(u.career.idioma?' · Idioma: '+u.career.idioma:'');
+  $('#dCar').textContent=p.name;
+  $('#dSrc').innerHTML=`Fuente: <a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.src)}</a>`;
+  $('#dFirst').hidden=!u.first;
+  $('#gList').innerHTML=P.groups.map((g,k)=>`<div class="grp"><h3>${esc(g.t)} <span data-g="${k}"></span></h3><ul>${g.i.map(x=>item(x,done)).join('')}</ul></div>`).join('');
+  $('#xWrap').hidden=!P.extra.length;$('#xList').innerHTML=P.extra.map(x=>item(x,done)).join('');
+  stats();}
+function stats(){const u=me(),P=planOf(u),done=new Set(u.done);
+  const all=P.groups.flatMap(g=>g.i),ok=all.filter(x=>done.has(x.id));
+  const pm=pct(ok.length,all.length);
+  $('#dFalta').textContent=fmt(Math.round((100-pm)*10)/10)+'%';
+  $('#dFaltaSub').textContent=`para recibirte · ${all.length-ok.length} de ${all.length} materias pendientes`;
+  $('#mMat').textContent=`${ok.length} / ${all.length} · ${fmt(pm)}%`;$('#bMat').style.width=pm+'%';
+  if(P.p.hours){const th=all.reduce((s,x)=>s+x.h,0),dh=ok.reduce((s,x)=>s+x.h,0),ph=pct(dh,th);
+    $('#mHor').textContent=`${dh} / ${th} h · ${fmt(ph)}%`;$('#bHor').style.width=ph+'%'}
+  else{$('#mHor').textContent='Sin datos de horas';$('#bHor').style.width='0'}
+  P.groups.forEach((g,k)=>{const s=document.querySelector(`[data-g="${k}"]`);if(s)s.textContent=`${g.i.filter(x=>done.has(x.id)).length}/${g.i.length}`});
+  const ex=P.extra;$('#xCount').textContent=`${ex.filter(x=>done.has(x.id)).length}/${ex.length}`;}
+document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;
+  const u=me(),s=new Set(u.done);e.target.checked?s.add(id):s.delete(id);u.done=[...s];save();stats();});
+$('#dFirstOk').onclick=()=>{me().first=false;save();$('#dFirst').hidden=true};
+
+route();
+}
+</script>
+</body>
+</html>
