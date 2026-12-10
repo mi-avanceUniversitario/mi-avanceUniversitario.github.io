@@ -167,10 +167,10 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;g
 /* ---------- Planes de estudio ---------- */
 const T=(names,h)=>names.map(n=>[n,h]);
 /* ---------- Ayudas para cargar planes publicados año por año (UADE) ---------- */
-const EXTRA_RX=/^(EXAMEN DE INGLÉS|PRÁCTICAS? PROFESIONAL(ES)? SUPERVISADAS?)$/i; /* van aparte, no cuentan en el % */
-const TITLE_RX=/^(TÉCNICO|TECNICO|LICENCIADO|CONTADOR\/A|ABOGADO|INGENIERO|ASISTENTE UNIVERSITARIO|TÍTULO)/i; /* títulos, no son materias */
+const EXTRA_RX=/^(EXAMEN DE INGLÉS|PRÁCTICAS? PROFESIONAL(ES)?( SUPERVISADAS?)?)$/i; /* van aparte, no cuentan en el % */
+const TITLE_RX=/^(TÉCNICO|TECNICO|LICENCIADO|CONTADOR\/A|ABOGADO|INGENIERO|ASISTENTE UNIVERSITARIO|TÍTULO|ANALISTA|ARQUITECTO$)/i; /* títulos, no son materias */
 function tc(s){const small=new Set(['de','del','la','las','el','los','y','e','o','u','en','a','al','con','para','por']);
-  const keep=/^(I|II|III|IV|V|VI|IT|2D|3D|4\.0)$/;
+  const keep=/^(I|II|III|IV|V|VI|VII|IT|2D|3D|4\.0|AI|UX|XX)$/;
   return s.toLowerCase().split(' ').map((w,i)=>{const up=w.toUpperCase(),core=up.replace(/[(),:]/g,'');
     if(keep.test(core))return up;if(i>0&&small.has(w))return w;
     return w.replace(/^(\(?)(\p{L})/u,(m,a,b)=>a+b.toUpperCase())}).join(' ')}
@@ -375,6 +375,183 @@ const UBA_MAS=[
  {t:'Electivas y optativas (480 horas)',i:N('Electiva u optativa',8,60)}],
  extra:[]}
 ];
+/* ---------- Tercera tanda: 10 de UADE y 7 de UBA ---------- */
+const UADE_T3=[
+U('uade-arquitectura','Arquitectura','https://www.uade.edu.ar/facultad-de-arquitectura-y-urbanismo/arquitectura/plan-de-estudios/',`
+Año 1 C1: ARQUITECTURA; MODELADO Y REPRESENTACIÓN; FÍSICA APLICADA; PENSAMIENTO MATEMÁTICO I; HISTORIA DE LA ARQUITECTURA I
+Año 1 C2: PROYECTO ARQUITECTÓNICO I; URBANISMO; MODELADO Y REPRESENTACIÓN DIGITAL; PENSAMIENTO MATEMÁTICO II; DISEÑO ESTRUCTURAL I
+Año 2 C1: PROYECTO ARQUITECTÓNICO II; PROYECTO URBANO I; TECNOLOGÍA CONSTRUCTIVA I; GESTIÓN SOSTENIBLE; HISTORIA DE LA ARQUITECTURA II
+Año 2 C2: PROYECTO ARQUITECTÓNICO III; DISEÑO DEL PAISAJE; LABORATORIO DE FORMAS I; INSTALACIONES I; DISEÑO ESTRUCTURAL II
+Año 3 C1: PROYECTO ARQUITECTÓNICO IV; PROYECTO URBANO II; TECNOLOGÍA CONSTRUCTIVA II; GERENCIAMIENTO, DIRECCIÓN Y PRÁCTICA DE OBRA I; HISTORIA DE LA ARQUITECTURA III
+Año 3 C2: PROYECTO ARQUITECTÓNICO V; CIUDAD, SOCIEDAD Y TERRITORIO; LABORATORIO DE FORMAS II; INSTALACIONES II; DISEÑO ESTRUCTURAL III; TÉCNICO UNIVERSITARIO EN REPRESENTACIÓN Y DOCUMENTACIÓN DE OBRA
+Año 4 C1: PROYECTO ARQUITECTÓNICO VI; PROYECTO URBANO III; TECNOLOGÍA CONSTRUCTIVA III; GERENCIAMIENTO, DIRECCIÓN Y PRÁCTICA DE OBRA II; TEORÍA Y CRÍTICA DE LA ARQUITECTURA
+Año 4 C2: PROYECTO ARQUITECTÓNICO VII; PLANEAMIENTO URBANO; LABORATORIO DE FORMAS III; INSTALACIONES III; DISEÑO ESTRUCTURAL IV
+Año 5 C1: PROGRAMACIÓN E INVESTIGACIÓN DEL PROYECTO; ESTRATEGIA Y COMUNICACIÓN DEL PROYECTO; GESTIÓN Y PRÁCTICA PROFESIONAL; ORGANIZACIÓN JURÍDICA APLICADA AL PROYECTO; PATRIMONIO Y CIUDAD
+Año 5 C2: EVALUACIÓN Y FACTIBILIDAD DEL PROYECTO; LOGÍSTICA DE LA CONSTRUCCIÓN; TRABAJO DE INTEGRACIÓN FINAL; PRÁCTICA PROFESIONAL; ARQUITECTO`),
+U('uade-publicidad','Licenciatura en Publicidad','https://www.uade.edu.ar/facultad-de-ciencias-juridicas-y-de-la-comunicacion/licenciatura-en-publicidad/plan-de-estudios-licenciatura-en-publicidad/',`
+Año 1 C1: INTRODUCCIÓN A LA PUBLICIDAD; INTRODUCCIÓN AL MARKETING; INTRODUCCIÓN A LA COMPRENSIÓN DEL ARTE CONTEMPORÁNEO; CREATIVIDAD PUBLICITARIA; TECNOLOGÍA DIGITAL PARA EL DISEÑO
+Año 1 C2: DIRECCIÓN DE ARTE; DIRECCIÓN DE CUENTAS; TEORÍA DE LA COMUNICACIÓN; PLANIFICACIÓN DE MEDIOS; REDACCIÓN PUBLICITARIA
+Año 2 C1: PLANIFICACIÓN ESTRATÉGICA; PROPAGANDA Y COMUNICACIÓN POLÍTICA; MARCAS Y CAMPAÑAS PUBLICITARIAS; PRODUCCIÓN AUDIOVISUAL; SEMIÓTICA DE LA PUBLICIDAD
+Año 2 C2: CAMPAÑAS GLOBALES Y CON CAUSA SOCIAL; TALLER DE PROGRAMACIÓN I; PUBLICIDAD DIGITAL I; ASPECTOS JURÍDICOS Y ÉTICOS DE LA PUBLICIDAD; OPTATIVA (1 MATERIA)
+Año 3 C1: PSICOLOGÍA APLICADA A LA PUBLICIDAD; SOCIOLOGÍA; ANALÍTICA DIGITAL; INVESTIGACIÓN DE MERCADOS; OPTATIVA (1 MATERIA); TÉCNICO UNIVERSITARIO EN PUBLICIDAD
+Año 3 C2: PUBLICIDAD DIGITAL II; PUBLICIDAD EN VIDEOJUEGOS; COMUNICACIÓN PROMOCIONAL; FOTOGRAFÍA DIGITAL; OPTATIVA (1 MATERIA)
+Año 4 C1: CIENCIA DE DATOS; DISEÑO MULTIMEDIA Y DE INTERACCIÓN (USABILIDAD Y ACCESIBILIDAD); DIRECCIÓN DE EMPRESAS PUBLICITARIAS; INTELIGENCIA ARTIFICIAL; OPTATIVA (1 MATERIA)
+Año 4 C2: DESARROLLO DE NEGOCIOS DIGITALES; TRABAJO FINAL DE PUBLICIDAD; OPTATIVA (2 MATERIAS); LICENCIADO EN PUBLICIDAD`),
+U('uade-rrpp','Licenciatura en Relaciones Públicas y Comunicación Institucional','https://www.uade.edu.ar/facultad-de-ciencias-juridicas-y-de-la-comunicacion/licenciatura-en-relaciones-publicas-y-comunicacion-institucional/plan-de-estudios/',`
+Año 1 C1: GESTIÓN DE EMPRESAS; ELEMENTOS DE PSICOLOGÍA; LENGUAJE, LÓGICA Y ARGUMENTACIÓN; EXPRESIÓN ORAL Y ESCRITA; INTRODUCCIÓN A LAS RELACIONES PÚBLICAS
+Año 1 C2: SOCIOLOGÍA DE LA ORGANIZACIÓN; INGLÉS I; CONVERGENCIA MULTIMEDIAL; HERRAMIENTAS DE COMUNICACIÓN INSTITUCIONAL; TEORÍA DE LAS RELACIONES PÚBLICAS
+Año 2 C1: MÉTRICAS Y PLATAFORMAS DIGITALES; ORGANIZACIÓN DE EVENTOS, PROTOCOLO Y CEREMONIAL; TEORÍA DE LA COMUNICACIÓN; TALLER DE ORATORIA; COMUNICACIÓN INSTITUCIONAL I (PÚBLICOS INTERNOS)
+Año 2 C2: GESTIÓN INTEGRAL DE EVENTOS CORPORATIVOS; COMUNICACIÓN EN REDES SOCIALES; INGLÉS II; COMUNICACIÓN INSTITUCIONAL II (PÚBLICOS EXTERNOS); OPTATIVA (1 MATERIA)
+Año 3 C1: MEDIOS Y OPINIÓN PÚBLICA; COMUNICACIONES INTEGRADAS; METODOLOGÍA DE LA INVESTIGACIÓN EN COMUNICACIÓN; HISTORIA MUNDIAL DEL SIGLO XX; OPTATIVA (1 MATERIA); TÉCNICO/A UNIVERSITARIO/A EN RELACIONES PÚBLICAS Y COMUNICACIÓN INSTITUCIONAL
+Año 3 C2: MARCO LEGAL DE COMUNICACIÓN; SEMIÓTICA; TALLER DE IMAGEN INSTITUCIONAL; COMUNICACIÓN EN CRISIS; POLÍTICA CONTEMPORÁNEA
+Año 4 C1: COMUNICACIÓN POLÍTICA Y ASUNTOS PÚBLICOS; FINANZAS Y PRESUPUESTO; DIRECCIÓN ESTRATÉGICA DE LAS RELACIONES PÚBLICAS; DESARROLLO DE EMPRENDIMIENTOS EN COMUNICACIÓN; OPTATIVA (1 MATERIA)
+Año 4 C2: NEGOCIACIÓN Y LIDERAZGO; ÉTICA DE LAS RELACIONES PÚBLICAS; SOSTENIBILIDAD, CULTURA Y DIVERSIDAD EN RELACIONES PÚBLICAS; TRABAJO INTEGRADOR FINAL; OPTATIVA (1 MATERIA); LICENCIADO/A EN RELACIONES PÚBLICAS Y COMUNICACIÓN INSTITUCIONAL`),
+U('uade-comunicacion','Licenciatura en Ciencias de la Comunicación','https://www.uade.edu.ar/facultad-de-ciencias-juridicas-y-de-la-comunicacion/licenciatura-en-ciencias-de-la-comunicacion/plan-de-estudios/',`
+Año 1 C1: FILOSOFÍA; HISTORIA UNIVERSAL CONTEMPORÁNEA; TALLER DE EXPRESIÓN ESCRITA; TECNOLOGÍAS DE LA INFORMACIÓN Y LAS COMUNICACIONES; PERIODISMO I
+Año 1 C2: INTRODUCCIÓN A LA PRODUCCIÓN AUDIOVISUAL; TALLER DE NARRATIVAS DIGITALES; SOCIOLOGÍA; TEORÍA DE LA COMUNICACIÓN; TALLER DE EXPRESIÓN ORAL
+Año 2 C1: PERIODISMO II; HISTORIA ARGENTINA CONTEMPORÁNEA; PSICOLOGÍA DE LAS REDES; GÉNEROS Y FORMATOS NARRATIVOS; ANÁLISIS Y DESARROLLO DE AUDIENCIAS
+Año 2 C2: TALLER DE PRODUCCIÓN AUDIOVISUAL I: SONIDO; HISTORIA DE LA COMUNICACIÓN; SEMIÓTICA; DISEÑO DE LA INFORMACIÓN PARA LA COMUNICACIÓN; OPTATIVA (1 MATERIA)
+Año 3 C1: OPINIÓN PÚBLICA; INVESTIGACIÓN PERIODÍSTICA; TALLER DE NARRATIVAS DE NO FICCIÓN; ECONOMÍA E INFORMACIÓN ECONÓMICA; OPTATIVA (1 MATERIA); TÉCNICO UNIVERSITARIO EN PERIODISMO
+Año 3 C2: COMUNICACIÓN CORPORATIVA Y ASUNTOS PÚBLICOS; ANÁLISIS DEL DISCURSO; TALLER DE PRODUCCIÓN AUDIOVISUAL II: VIDEO; CONTENIDOS CULTURALES; OPTATIVA (1 MATERIA)
+Año 4 C1: METODOLOGÍA DE LA INVESTIGACIÓN; TALLER DE PRODUCCIÓN AUDIOVISUAL III: TRANSMEDIA; EMPRENDIMIENTOS DE EMPRESAS DE CONTENIDOS; SEMINARIO DE TÓPICOS DE AVANZADA I; OPTATIVA (1 MATERIA)
+Año 4 C2: COMUNICACIÓN POLÍTICA Y CAMPAÑAS ELECTORALES; TRABAJO INTEGRADOR FINAL; SEMINARIO DE TÓPICOS DE AVANZADA II; MARCO REGULATORIO DE LA INFORMACIÓN; OPTATIVA (1 MATERIA); LICENCIADO EN CIENCIAS DE LA COMUNICACIÓN`),
+U('uade-rrii','Licenciatura en Relaciones Internacionales y Gobierno','https://www.uade.edu.ar/facultad-de-ciencias-juridicas-y-de-la-comunicacion/licenciatura-en-gobierno-y-relaciones-internacionales/plan-de-estudios/',`
+Año 1 C1: HISTORIA DE LAS RELACIONES INTERNACIONALES; IDEAS E INSTITUCIONES POLÍTICAS; GESTIÓN DE LAS ORGANIZACIONES; LENGUAJE, LÓGICA Y ARGUMENTACIÓN; ÉTICA; OPTATIVA (1 MATERIA)
+Año 1 C2: INTRODUCCIÓN A LAS RELACIONES INTERNACIONALES; TEORÍA POLÍTICA CLÁSICA; HISTORIA ARGENTINA CONTEMPORÁNEA; DERECHO CONSTITUCIONAL; ECONOMÍA Y FINANZAS
+Año 2 C1: SISTEMAS POLÍTICOS COMPARADOS I; SOCIOLOGÍA; INGLÉS I; COMERCIO INTERNACIONAL; DERECHOS Y GARANTÍAS CONSTITUCIONALES; OPTATIVA (1 MATERIA)
+Año 2 C2: TEORÍA POLÍTICA MODERNA; SISTEMAS JURÍDICOS COMPARADOS; TEORÍA DE LAS RELACIONES INTERNACIONALES; POLÍTICA ECONÓMICA INTERNACIONAL
+Año 3 C1: OPINIÓN PÚBLICA; POLÍTICA LATINOAMERICANA; DERECHO INTERNACIONAL PÚBLICO; GEOGRAFÍA ECONÓMICA INTERNACIONAL; ANALISTA POLÍTICO UNIVERSITARIO
+Año 3 C2: SISTEMAS POLÍTICOS COMPARADOS II; POLÍTICA EXTERIOR ARGENTINA; INGLÉS II; METODOLOGÍA DE LA INVESTIGACIÓN SOCIAL; OPTATIVA (1 MATERIA)
+Año 4 C1: GESTIÓN DE LOS ORGANISMOS INTERNACIONALES; POLÍTICA Y SEGURIDAD INTERNACIONAL; INTEGRACIÓN Y DESARROLLO INTERNACIONAL; DERECHO DIPLOMÁTICO Y CONSULAR; INVESTIGACIÓN SOCIAL CUANTITATIVA
+Año 4 C2: NUEVAS CORRIENTES DEL PENSAMIENTO POLÍTICO; ESTRATEGIA Y NEGOCIACIÓN; TRABAJO DE INVESTIGACIÓN FINAL; OPTATIVA (2 MATERIAS); LICENCIADO EN GOBIERNO Y RELACIONES INTERNACIONALES`),
+U('uade-criminologia','Licenciatura en Criminología y Ciberdelitos','https://www.uade.edu.ar/facultad-de-ciencias-juridicas-y-de-la-comunicacion/licenciatura-en-criminologia-y-ciberdelitos/plan-de-estudios/',`
+Año 1 C1: HISTORIA DEL DERECHO; INTRODUCCIÓN A LAS POLÍTICAS PÚBLICAS DE SEGURIDAD; TEORÍA GENERAL DEL DERECHO; ESTADO Y SOCIEDAD; LENGUAJE, LÓGICA Y ARGUMENTACIÓN
+Año 1 C2: SOCIOLOGÍA; PSICOLOGÍA SOCIAL; DERECHO CONSTITUCIONAL; CRIMINOLOGÍA I; DERECHO PENAL I
+Año 2 C1: METODOLOGÍA DE LA INVESTIGACIÓN; DERECHOS HUMANOS; LIDERAZGO Y NEGOCIACIÓN; DERECHO PENAL II; CRIMINOLOGÍA II
+Año 2 C2: CIBERDELITOS I; INVESTIGACIÓN SOCIAL CUANTITATIVA; PSICOPATOLOGÍA Y CRIMINALIDAD; DERECHO PROCESAL PENAL; OPTATIVA (1 MATERIA)
+Año 3 C1: VICTIMOLOGÍA; CIBERDELITOS II; NARCOCRIMINALIDAD; SEMINARIO DE PRÁCTICA DE CRIMINOLOGÍA Y SEGURIDAD; OPTATIVA (1 MATERIA)
+Año 3 C2: ESTUDIOS DE GÉNERO; SEGURIDAD PRIVADA; ANÁLISIS CRIMINAL; ANTROPOLOGÍA FORENSE; ASPECTOS LEGALES DEL PERITAJE; TÉCNICO/A UNIVERSITARIO/A EN CIBERDELITOS Y EVIDENCIA DIGITAL
+Año 4 C1: CRIMINALÍSTICA Y CASOS COMPLEJOS; RECONSTRUCCIÓN DEL CASO; BIOSEGURIDAD; EVIDENCIA DIGITAL E INFORMÁTICA FORENSE; OPTATIVA (1 MATERIA)
+Año 4 C2: POLÍTICA CRIMINAL; ÉTICA Y DEONTOLOGÍA PROFESIONAL; SEGURIDAD PÚBLICA Y PENITENCIARIA; TRABAJO INTEGRADOR FINAL; OPTATIVA (1 MATERIA)`),
+U('uade-finanzas','Licenciatura en Finanzas','https://www.uade.edu.ar/facultad-de-ciencias-economicas/licenciatura-en-finanzas/plan-de-estudios/',`
+Año 1 C1: INTRODUCCIÓN A LA ECONOMÍA; MATEMÁTICA I; CONTABILIDAD I; INTRODUCCIÓN A LAS FINANZAS; ADMINISTRACIÓN EMPRESARIAL I
+Año 1 C2: FILOSOFÍA Y ÉTICA; HISTORIA ECONÓMICA MUNDIAL; ESTADÍSTICA I; INTRODUCCIÓN AL DERECHO; SISTEMA FINANCIERO INTERNACIONAL
+Año 2 C1: MATEMÁTICA II; ESTADÍSTICA II; CÁLCULO FINANCIERO; MICROECONOMÍA PARA ECONOMISTAS; MEDICIÓN Y PRESENTACIÓN DE ESTADOS FINANCIEROS
+Año 2 C2: MACROECONOMÍA PARA ECONOMISTAS; SISTEMA FINANCIERO DOMÉSTICO; MATEMÁTICA III; CONTABILIDAD GERENCIAL; OPTATIVA (1 MATERIA)
+Año 3 C1: FINANZAS CORPORATIVAS I; ECONOMETRÍA; TEORÍA DE CARTERAS; INSTRUMENTOS DE RENTA FIJA; OPTATIVA (1 MATERIA); TÉCNICO/A UNIVERSITARIO/A EN FINANZAS
+Año 3 C2: VALUACIÓN POR ARBITRAJE; EVALUACIÓN DE RIESGO CREDITICIO; FINANZAS INTERNACIONALES; FINANZAS CORPORATIVAS II; OPTATIVA (1 MATERIA)
+Año 4 C1: ECONOMETRÍA APLICADA; INSTRUMENTOS FINANCIEROS DERIVADOS; VALUACIÓN DE EMPRESAS; ADMINISTRACIÓN DE PORTAFOLIOS DE INVERSIÓN; OPTATIVA (1 MATERIA)
+Año 4 C2: NUEVAS TENDENCIAS EN FINANZAS; PROGRAMACIÓN EN FINANZAS; ADMINISTRACIÓN DE RIESGOS FINANCIEROS; FUSIONES, ADQUISICIONES Y REESTRUCTURACIONES; TRABAJO INTEGRADOR FINAL EN FINANZAS; EXAMEN DE INGLÉS; LICENCIADO/A EN FINANZAS`),
+U('uade-ia-datos','Licenciatura en Inteligencia Artificial y Ciencia de Datos','https://www.uade.edu.ar/facultad-de-ingenieria-y-ciencias-exactas/licenciatura-en-inteligencia-artificial-y-ciencia-de-datos/plan-de-estudios/',`
+Año 1 C1: MARKETING; PENSAMIENTO COMPUTACIONAL, ALGORITMIA Y PROGRAMACIÓN; ÁLGEBRA; INTRODUCCIÓN A LA CIENCIA DE DATOS
+Año 1 C2: ESTADÍSTICA GENERAL; INTRODUCCIÓN A LA INTELIGENCIA ARTIFICIAL; PYTHON PARA CIENCIA DE DATOS; ÉTICA EN LA INTELIGENCIA ARTIFICIAL; CÁLCULO
+Año 2 C1: INFERENCIA Y ESTIMACIÓN; ORIENTACIÓN A OBJETOS CON PYTHON; BASES DE DATOS RELACIONALES; ANALÍTICAS DE MARKETING DIGITAL; OPTATIVA (1 MATERIA)
+Año 2 C2: MACHINE LEARNING I; MINERÍA DE DATOS; PRESENTACIÓN Y COMUNICACIÓN DE RESULTADOS; ANALÍTICAS PARA SISTEMAS DE INFORMACIÓN GEOGRÁFICOS; OPTATIVA (1 MATERIA)
+Año 3 C1: BASES DE DATOS AVANZADAS; MACHINE LEARNING II; DEEP LEARNING: REDES NEURONALES AVANZADAS; SEMINARIO INTEGRADOR DE CIENCIA DE DATOS; OPTATIVA (1 MATERIA); TÉCNICO/A UNIVERSITARIO/A EN CIENCIA DE DATOS
+Año 3 C2: PROCESAMIENTO DEL LENGUAJE NATURAL; GESTIÓN Y EVALUACIÓN DE PROYECTOS DE AI Y DATOS; FUNDAMENTOS DE VISIÓN ARTIFICIAL; AUTOMATIZACIÓN DE PROCESOS EMPRESARIALES CON AI; CONSULTORÍA EN PROYECTOS DE DATOS E INTELIGENCIA ARTIFICIAL
+Año 4 C1: MODELOS DE LENGUAJE AMPLIO, AUDIO Y VOZ; CANALIZACIÓN E INTEGRACIÓN DE SERVICIOS DE NUBE; SEMINARIO DE TENDENCIAS EN AI; APRENDIZAJE POR REFUERZO; PROYECTO FINAL DE INTELIGENCIA ARTIFICIAL
+Año 4 C2: APLICACIONES INDUSTRIALES DE CIENCIA DE DATOS; PLATAFORMAS DE VISIÓN ARTIFICIAL; AI GENERATIVA VISUAL; ROBÓTICA Y SISTEMAS AUTÓNOMOS; EXAMEN DE INGLÉS; LICENCIADO/A EN INTELIGENCIA ARTIFICIAL Y CIENCIA DE DATOS`),
+U('uade-videojuegos','Licenciatura en Desarrollo de Videojuegos','https://www.uade.edu.ar/facultad-de-ingenieria-y-ciencias-exactas/licenciatura-en-desarrollo-de-videojuegos/plan-de-estudios/',`
+Año 1 C1: INTRODUCCIÓN A LA PROGRAMACIÓN; ARTE DIGITAL 2D; ARQUITECTURA DE COMPUTADORES Y SISTEMAS OPERATIVOS; INTRODUCCIÓN AL DISEÑO DE VIDEOJUEGOS; CULTURAS LÚDICAS
+Año 1 C2: DESARROLLO DE JUEGOS EN TIEMPO REAL; DISEÑO DE VIDEOJUEGOS; DISEÑO DE INTERFACES Y UX; FÍSICA DE OBJETOS Y PERSONAJES; GUIÓN Y NARRATIVA
+Año 2 C1: CONTROL DE CALIDAD EN JUEGOS; PARADIGMAS DE PROGRAMACIÓN; DISEÑO DE NIVELES; PRODUCCIÓN DE VIDEOJUEGOS; ARTE DIGITAL 3D
+Año 2 C2: PROGRAMACIÓN DE SISTEMAS DE JUEGO; ESTRUCTURA DE DATOS; DISEÑO DE SISTEMAS DE JUEGO; DESARROLLO AVANZADO DE VIDEOJUEGOS; DISEÑO DE NIVELES II
+Año 3 C1: INTELIGENCIA ARTIFICIAL; OPTIMIZACIÓN DE VIDEOJUEGOS; SEMINARIO DE INTEGRACIÓN; PROGRAMACIÓN GRÁFICA; ANIMACIÓN 2D Y 3D
+Año 3 C2: JUEGOS EN RED; MÉTRICAS DE VIDEOJUEGOS; OPTATIVA (2 MATERIAS)
+Año 4 C1: TECNOLOGÍAS DISRUPTIVAS; DESARROLLO DE JUEGOS APLICADOS; EMPRENDIMIENTOS DE VIDEOJUEGOS; TRABAJO FINAL; OPTATIVA (1 MATERIA)
+Año 4 C2: PROGRAMACIÓN GRÁFICA II; SONIDO Y MÚSICA PARA VIDEOJUEGOS; MARKETING PARA VIDEOJUEGOS; OPTATIVA (1 MATERIA); LICENCIADO EN DESARROLLO DE VIDEOJUEGOS`),
+U('uade-interiores','Licenciatura en Diseño de Interiores','https://www.uade.edu.ar/facultad-de-diseno/licenciatura-en-diseno-de-interiores/plan-de-estudios/',`
+Año 1 C1: FUNDAMENTOS DE LA PRÁCTICA PROYECTUAL; LABORATORIO DE MATERIALES; SEMIÓTICA DEL DISEÑO; MODELADO Y REPRESENTACIÓN; HISTORIA DEL ARTE Y DEL DISEÑO
+Año 1 C2: DISEÑO DE INTERIORES: ESPACIO Y FUNCIÓN; REPRESENTACIÓN TÉCNICA; FORMAS Y ESPACIO TRIDIMENSIONAL; TECNOLOGÍA DIGITAL PARA EL DISEÑO; MODELOS Y MAQUETAS
+Año 2 C1: DISEÑO DE INTERIORES: ESPACIO RESIDENCIAL; LABORATORIO DE MATERIALES APLICADOS; INTRODUCCIÓN AL MARKETING; MODELADO Y REPRESENTACIÓN DIGITAL; DISEÑO Y ERGONOMÍA
+Año 2 C2: DISEÑO DE INTERIORES: ESPACIO COMERCIAL; INSTALACIONES; LABORATORIO DE FORMAS BÁSICAS; DISEÑO DE OBJETOS; HISTORIA DEL DISEÑO DE ESPACIOS Y OBJETOS
+Año 3 C1: DISEÑO DE INTERIORES: ESPACIO GASTRONÓMICO; LUMINOTECNIA Y DOMÓTICA; MOBILIARIO Y ESTILO; INNOVACIÓN Y DISEÑO 3D; INGLÉS I
+Año 3 C2: DISEÑO DE INTERIORES: ESPACIO CORPORATIVO; DIRECCIÓN Y PRÁCTICA DE OBRA; LABORATORIO DE FORMAS APLICADAS; DISEÑO DE PAISAJE; GESTIÓN DE EMPRESAS DE DISEÑO; TÉCNICO UNIVERSITARIO EN DISEÑO DE INTERIORES
+Año 4 C1: DISEÑO DE INTERIORES: ESPACIO Y CONCRECIÓN; DISEÑO SUSTENTABLE; MOBILIARIO Y TECNOLOGÍA; TENDENCIAS Y TECNOLOGÍAS EMERGENTES; PLAN DE NEGOCIOS DE DISEÑO
+Año 4 C2: TRABAJO FINAL DE DISEÑO DE INTERIORES; TEORÍA, HISTORIA Y CRÍTICA DEL DISEÑO; ÉTICA DEONTOLÓGICA Y PRINCIPIOS JURÍDICOS APLICADOS AL DISEÑO; OPTATIVA (1 MATERIA); LICENCIADO EN DISEÑO DE INTERIORES`)
+];
+const CBC_ING=[['Introducción al Conocimiento de la Sociedad y el Estado',64],['Introducción al Pensamiento Científico',64],['Análisis Matemático A',144],['Álgebra A',144],['Física',96],['Pensamiento Computacional',96]];
+const CBC_FFYB={t:'Ciclo Básico Común (CBC)',i:N('Materia del CBC',6)};
+const FFYB_EXTRA=T(['Laboratorio Integrador','Talleres de Introducción al Rol Profesional y Científico','Práctica Social Educativa']);
+const UBA_T3=[
+{id:'uba-odontologia',uni:'UBA',name:'Odontología',hours:true,src:'Plan 2021 · Facultad de Odontología',url:'https://od.odontologia.uba.ar/uacad/fisiologia/docs/plan2021.pdf',
+ groups:[
+ {t:'Ciclo Básico Común (CBC)',i:[['Química',96],['Matemática',96],['Física e Introducción a la Biofísica',96],['Biología e Introducción a la Biología Celular',96],['Introducción al Conocimiento de la Sociedad y el Estado',64],['Introducción al Pensamiento Científico',64]]},
+ {t:'2.º año',i:[['Inglés Técnico',40],['Anatomía General y Estomatológica',204],['Bioquímica General',68],['Histología y Embriología',136],['Inmunología y Microbiología I',68],['Biología Bucal',86],['Inserción Temprana en la Clínica',32],['Biofísica Aplicada a la Práctica Odontológica',68],['Diagnóstico por Imágenes con Radiofísica Sanitaria',68]]},
+ {t:'3.er año',i:[['Fisiología',204],['Patología General',68],['Materiales Dentales I',32],['Preclínica de Odontología Restauradora I',32],['Odontología Preventiva y Mínimamente Invasiva I',136],['Preclínica Quirúrgica y Anestesia',28],['Microbiología II',32],['Odontología Preventiva y Mínimamente Invasiva II',68],['Preclínica de Odontología Restauradora II',136],['Endodoncia I',68],['Patología Bucal',68],['Materiales Dentales II',68],['Bioética y Ejercicio Profesional',32],['Introducción a la Periodoncia',32]]},
+ {t:'4.º año',i:[['Preclínica de Rehabilitación Protética',272],['Farmacología',136],['Medicina Interna en la Práctica Odontológica',160],['Endodoncia II',148],['Periodoncia',148],['Odontología Restauradora',148],['Bioestadística y Metodología de la Investigación',32],['Historia de la Odontología',20],['Cirugía y Traumatología Bucomaxilofacial I',120]]},
+ {t:'5.º año',i:[['Odontología Rehabilitadora Integral',360],['Cirugía y Traumatología Bucomaxilofacial II',148],['Odontología Integral Niños y Adolescentes',280],['Materiales Dentales III',32],['Diagnóstico por Imágenes II',68],['Módulo Asistencial Integrado de Baja Complejidad',68],['Medicina Bucal I',68],['Epidemiología y Salud de las Poblaciones',52],['Nuevas Tecnologías en Odontología Rehabilitadora',68]]},
+ {t:'6.º año',i:[['Odontología Integral Adultos (PPS)',296],['Articulación Docencia-Servicio-Investigación',160],['Ortodoncia I',68],['Medicina Bucal II',68],['Cirugía y Traumatología Bucomaxilofacial III',148],['Odontología Legal y Forense',32],['Módulo Asistencial de Urgencias Odontológicas',32],['Sistema de Salud y Gestión Clínica',52],['Odontología Integral para el Adulto Mayor',182],['Módulo Electivo Asistencial Orientado',68],['Cursos optativos (20 horas)',20]]}],
+ extra:[]},
+{id:'uba-farmacia',uni:'UBA',name:'Farmacia',hours:false,src:'Plan 2023 · Facultad de Farmacia y Bioquímica',url:'https://www.ffyb.uba.ar/wp-content/uploads/2025/03/Farmacia-Plan-2023-simplif.pdf',
+ groups:[CBC_FFYB,
+ G('3.er cuatrimestre',['Química General e Inorgánica','Matemática','Anatomía e Histología']),
+ G('4.º cuatrimestre',['Física','Biología Celular y Molecular','Química Orgánica I']),
+ G('5.º cuatrimestre',['Química Orgánica II','Fisiología','Química Analítica']),
+ G('6.º cuatrimestre',['Fisicoquímica','Química Analítica Instrumental','Química Biológica']),
+ G('7.º cuatrimestre',['Fisiopatología','Microbiología','Farmacobotánica','Inmunología']),
+ G('8.º cuatrimestre',['Farmacología I','Farmacognosia','Nutrición','Salud Pública e Higiene Ambiental']),
+ G('9.º cuatrimestre',['Farmacología II','Toxicología','Tecnología Farmacéutica I','Farmacología Clínica','Farmacia Clínica y Asistencial']),
+ G('10.º cuatrimestre',['Calidad de Medicamentos','Bromatología','Tecnología Farmacéutica II','Química Medicinal']),
+ G('Obligatorias con elección del momento de cursada',['Inglés','Bioestadística','Legislación Farmacéutica y Derechos Humanos'])],
+ orient:{
+  of:{label:'Farmacia Oficial',groups:[{t:'Orientación Farmacia Oficial',i:[['Atención Farmacéutica'],...N('Optativa de la orientación',2)]}]},
+  hosp:{label:'Farmacia Hospitalaria',groups:[{t:'Orientación Farmacia Hospitalaria',i:[['Farmacia Hospitalaria'],...N('Optativa de la orientación',2)]}]},
+  ind:{label:'Farmacia Industrial',groups:[{t:'Orientación Farmacia Industrial',i:[['Tecnología Farmacéutica Industrial'],...N('Optativa de la orientación',2)]}]}},
+ extra:[['Práctica Profesional Farmacéutica'],...FFYB_EXTRA]},
+{id:'uba-bioquimica',uni:'UBA',name:'Bioquímica',hours:false,src:'Plan 2023 · Facultad de Farmacia y Bioquímica',url:'https://www.ffyb.uba.ar/wp-content/uploads/2024/02/Bioquimica-Plan-2023-simplificado.pdf',
+ groups:[CBC_FFYB,
+ G('3.er cuatrimestre',['Química General e Inorgánica','Matemática','Anatomía e Histología']),
+ G('4.º cuatrimestre',['Física','Biología Celular y Molecular','Química Orgánica I']),
+ G('5.º cuatrimestre',['Química Orgánica II','Fisiología','Química Analítica']),
+ G('6.º cuatrimestre',['Fisicoquímica','Química Analítica Instrumental','Química Biológica']),
+ G('7.º cuatrimestre',['Fisiopatología','Microbiología','Química Biológica Superior','Genética Molecular']),
+ G('8.º cuatrimestre',['Inmunología','Farmacología','Biotecnología','Virología','Nutrición']),
+ G('9.º cuatrimestre',['Microbiología Clínica','Bioquímica Clínica I']),
+ G('10.º cuatrimestre',['Toxicología y Química Legal','Bromatología','Bioquímica de Metabolopatías','Genética Forense','Bioquímica Clínica II']),
+ G('Obligatorias con elección del momento de cursada',['Inglés','Bioestadística','Legislación Bioquímica y Derechos Humanos','Salud Pública']),
+ {t:'Tramo semiestructurado (orientación)',i:[['Asignatura de la orientación'],...N('Optativa de la orientación',2),...N('Optativa o electiva',3)]}],
+ extra:[['Práctica Profesional Bioquímica Interna I'],['Práctica Profesional Bioquímica Interna II'],['Práctica Profesional Bioquímica Externa'],...FFYB_EXTRA]},
+{id:'uba-ing-informatica',uni:'UBA',name:'Ingeniería en Informática',hours:true,src:'Plan 2023 · Facultad de Ingeniería',url:'https://cms.fi.uba.ar/uploads/RESCD_2023_526_Informatica_Plan_2023_Aprobacion_15d3cee700.pdf',
+ groups:[
+ {t:'Ciclo Básico Común (CBC)',i:CBC_ING},
+ {t:'3.er cuatrimestre',i:[['Análisis Matemático II',128],['Fundamentos de Programación',96],['Introducción al Desarrollo de Software',96]]},
+ {t:'4.º cuatrimestre',i:[['Álgebra Lineal',128],['Organización del Computador',96],['Algoritmos y Estructuras de Datos',96]]},
+ {t:'5.º cuatrimestre',i:[['Probabilidad y Estadística',96],['Teoría de Algoritmos',96],['Sistemas Operativos',96],['Paradigmas de Programación',96]]},
+ {t:'6.º cuatrimestre',i:[['Base de Datos',96],['Modelación Numérica',64],['Taller de Programación',128],['Ingeniería de Software I',128]]},
+ {t:'7.º cuatrimestre',i:[['Ciencia de Datos',96],['Gestión del Desarrollo de Sistemas Informáticos',96],['Programación Concurrente',96],['Redes',96]]},
+ {t:'8.º cuatrimestre',i:[['Física para Informática',64],['Empresas de Base Tecnológica I',96],['Ingeniería de Software II',128],['Sistemas Distribuidos I',96]]},
+ {t:'9.º y 10.º cuatrimestre',i:[['Taller de Seguridad Informática',128],['Empresas de Base Tecnológica II',96],['Trabajo Profesional o Tesis de Ingeniería Informática',192]]},
+ {t:'Electivas',i:[['Electivas u optativas (24 créditos)',384]]}],
+ extra:T(['Prueba de nivel de inglés'])},
+{id:'uba-computacion',uni:'UBA',name:'Licenciatura en Ciencias de la Computación',hours:true,src:'Plan 2023 · Facultad de Ciencias Exactas y Naturales',url:'https://exactas.uba.ar/wp-content/uploads/2023/03/Guia-Computacion-2023.pdf',
+ groups:[
+ G('Ciclo Básico Común (CBC)',['Análisis Matemático A','Álgebra','Física','Química','Introducción al Conocimiento de la Sociedad y el Estado','Introducción al Pensamiento Científico']),
+ {t:'Materias obligatorias',i:[['Introducción a la Programación',160],['Álgebra I',160],['Algoritmos y Estructuras de Datos',240],['Análisis I',160],['Técnicas de Diseño de Algoritmos',160],['Paradigmas de Programación',160],['Sistemas Digitales',80],['Ingeniería de Software',160],['Lenguajes Formales, Autómatas y Computabilidad',80],['Arquitectura y Organización de Computadores',160],['Álgebra Lineal Computacional',160],['Complejidad Computacional',80],['Sistemas Operativos',160],['Estadística Computacional',160],['Redes de Comunicaciones y Cómputo Distribuido',160],['Programación Concurrente y Paralela',160],['Almacenamiento y Recuperación de la Información',160]]},
+ {t:'Cierre de la carrera',i:[['Materias optativas (320 horas)',320],['Seminario sobre Tecnología y Sociedad',56],['Tesis de Licenciatura',240]]}],
+ extra:[['Práctica Social Educativa',48]]},
+{id:'uba-diseno-grafico',uni:'UBA',name:'Diseño Gráfico',hours:true,src:'Plan vigente · FADU',url:'https://www.fadu.uba.ar/diseno-grafico/',
+ groups:[
+ {t:'Ciclo Básico Común (CBC)',i:[['Introducción al Conocimiento de la Sociedad y el Estado',64],['Introducción al Pensamiento Científico',64],['Introducción al Conocimiento Proyectual I',128],['Introducción al Conocimiento Proyectual II',128],['Matemática',96],['Semiología',64],['Taller de Dibujo',128]]},
+ {t:'2.º año · Formación Inicial',i:[['Diseño Gráfico I',120],['Morfología I',120],['Tipografía I',120],['Comunicación I',60],['Historia I',60],['Tecnología I',60],['Electiva I',60]]},
+ {t:'3.er año · Formación General',i:[['Diseño Gráfico II',240],['Morfología II',120],['Tipografía II',120],['Comunicación II',60],['Historia II',60],['Medios Expresivos I',60],['Tecnología II',60]]},
+ {t:'4.º año · Formación General',i:[['Diseño Gráfico III',240],['Legislación y Práctica Profesional',60],['Electiva Socio Humanística',60],['Medios Expresivos II',60]]},
+ {t:'5.º año · Formación Orientada',i:[['Diseño Gráfico IV',120],...N('Electiva Orientada',2,60),...N('Materia Optativa',2,60),...N('Seminario optativo',3,20)]}],
+ extra:[]},
+{id:'uba-ing-civil',uni:'UBA',name:'Ingeniería Civil',hours:true,src:'Plan 2023 · Facultad de Ingeniería',url:'https://cms.fi.uba.ar/uploads/RESCS_2023_1599_CIVIL_Plan_de_Estudios_Texto_ordenado_8bd9b73e89.pdf',
+ groups:[
+ {t:'Ciclo Básico Común (CBC)',i:CBC_ING},
+ {t:'3.er cuatrimestre',i:[['Análisis Matemático II',128],['Introducción a la Ingeniería Civil',64],['Física de los Sistemas de Partículas',96]]},
+ {t:'4.º cuatrimestre',i:[['Álgebra Lineal',128],['Química Básica',96],['Estática',64],['Introducción al Transporte, la Movilidad y el Urbanismo',64]]},
+ {t:'5.º cuatrimestre',i:[['Probabilidad y Estadística',96],['Resistencia de Materiales',128],['Hidráulica General',96],['Modelación Numérica',64]]},
+ {t:'6.º cuatrimestre',i:[['Electricidad y Magnetismo',96],['Calor y Termodinámica',32],['Análisis Estructural',96],['Comportamiento de Materiales',128],['Hidráulica Aplicada',64]]},
+ {t:'7.º cuatrimestre',i:[['Mecánica de Suelos y Geología',128],['Introducción a la Ciencia de Datos para Ingeniería Civil',48],['Diseño Geométrico de Obras Lineales',48],['Construcciones Civiles y Arquitectura',96],['Topografía y Geodesia',64]]},
+ {t:'8.º cuatrimestre',i:[['Economía y Evaluación de Proyectos de Ingeniería Civil',64],['Materiales Viales y Pavimentos I',48],['Hidrología Aplicada',96],['Hormigón I',128]]},
+ {t:'9.º cuatrimestre',i:[['Sistemas de Transporte Guiado I',48],['Puertos y Vías Navegables I',48],['Aeropuertos I',32],['Ingeniería Sanitaria I',64],['Estructuras Metálicas',96]]},
+ {t:'10.º y 11.º cuatrimestre',i:[['Instalaciones de las Obras Civiles',96],['Cimentaciones',48],['Hormigón II',64],['Legislación y Ejercicio Profesional',32],['Higiene y Seguridad',32],['Gestión Socioambiental de las Obras Civiles',48],['Gerenciamiento y Organización de Obras Civiles',64],['Trabajo Profesional o Tesis de Ingeniería Civil',192]]},
+ {t:'Electivas',i:[['Electivas u optativas (24 créditos)',384]]}],
+ extra:T(['Prueba de nivel de inglés'])}
+];
 const PLANS=[
 {id:'uade-ing-inf',uni:'UADE',name:'Ingeniería en Informática',hours:false,
  src:'Plan publicado por UADE',url:'https://www.uade.edu.ar/facultad-de-ingenieria-y-ciencias-exactas/ingenieria-en-informatica/plan-de-estudios/',
@@ -427,7 +604,9 @@ const PLANS=[
  extra:[]}
 ,
 ...UADE_MAS,
-...UBA_MAS
+...UBA_MAS,
+...UADE_T3,
+...UBA_T3
 ];
 
 /* ---------- Supabase ---------- */
