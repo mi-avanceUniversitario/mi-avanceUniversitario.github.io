@@ -62,12 +62,11 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;g
     <form id="fAuth" class="panel" style="gap:14px" autocomplete="off">
       <label class="f">DNI<input type="text" id="aDni" inputmode="numeric" maxlength="8" placeholder="Solo números"></label>
       <label class="f" id="lUser" hidden>Usuario<input type="text" id="aUser" maxlength="40"></label>
-      <label class="f" id="lPass" hidden>Contraseña<input type="password" id="aPass" autocomplete="new-password"></label>
+      <label class="f">Contraseña<input type="password" id="aPass" autocomplete="current-password"></label>
       <p class="err" id="aErr"></p>
       <button class="btn" id="aBtn">Ingresar</button>
     </form>
-    <p class="small mute" style="margin:0">Los perfiles se guardan solo en este navegador: desde otro dispositivo no vas a ver tus datos.</p>
-    <p class="err small" id="noStore" hidden>Este navegador no permite guardar datos. Vas a poder usar la página, pero no se va a guardar nada al salir.</p>
+    <p class="small mute" style="margin:0">Tu avance queda guardado en tu cuenta: entrás desde cualquier dispositivo con tu DNI y contraseña.</p>
   </div>
 </section>
 
@@ -148,6 +147,7 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;g
   </div>
 </section>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
 /* ---------- Planes de estudio ---------- */
@@ -204,56 +204,88 @@ const PLANS=[
  extra:[]}
 ];
 
+/* ---------- Supabase ---------- */
+const SUPABASE_URL='https://jktxxvvtcisxxxwxkund.supabase.co';
+/* Clave pública (anon): está pensada para ir en el frontend; la seguridad la dan las reglas RLS de la base */
+const SUPABASE_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImprdHh4dnZ0Y2lzeHh4d3hrdW5kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NzA4NjgsImV4cCI6MjExMjQ0Njg2OH0.ncThgwsg-1L8qUjoNmm0kBHXKBQ-aGoInjGv7_Lks-I';
+const EMAIL_DOMAIN='avancecarrera.app'; /* email interno: dni@dominio, el estudiante nunca lo ve */
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON);
+
 /* ---------- Utilidades ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const slug=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const pct=(a,b)=>b?Math.round(a/b*1000)/10:0;
 const fmt=n=>String(n).replace('.',',');
-async function hash(s){
-  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-  catch(e){let h=5381;for(const c of s)h=(h*33^c.charCodeAt(0))>>>0;return'f'+h.toString(16)}
-}
+const emailDe=dni=>dni+'@'+EMAIL_DOMAIN;
 
-/* ---------- Almacenamiento ---------- */
-/* Cuentas guardadas por DNI (clave primaria): users[dni] = {dni, user, hash, career, done, first} */
-const KEY='avance-carrera.v2';
-let db={users:{},session:null},canStore=true;
-try{const r=localStorage.getItem(KEY);if(r)db=JSON.parse(r);if(!db.users)db.users={}}catch(e){canStore=false}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
-const me=()=>db.session&&db.users[db.session];
+/* ---------- Estado del estudiante con sesión ---------- */
+let cur=null; /* {dni, user, career:{plan,orient,idioma}|null, done:[], first} */
+const me=()=>cur;
+
+async function cargarEstudiante(){
+  const {data:{user}}=await sb.auth.getUser();
+  if(!user){cur=null;return}
+  const dni=(user.email||'').split('@')[0];
+  let {data:e,error}=await sb.from('estudiantes').select('*').eq('dni',dni).maybeSingle();
+  if(error)throw error;
+  if(!e){ /* la cuenta existe pero falta su fila: se crea con el usuario guardado al registrarse */
+    const usuario=(user.user_metadata&&user.user_metadata.usuario)||dni;
+    const r=await sb.from('estudiantes').insert({dni,usuario}).select().single();
+    if(r.error)throw r.error;e=r.data;
+  }
+  const m=await sb.from('materias_aprobadas').select('materia_id').eq('dni',dni);
+  if(m.error)throw m.error;
+  cur={dni,user:e.usuario,career:e.plan?{plan:e.plan,orient:e.orientacion,idioma:e.idioma}:null,done:m.data.map(x=>x.materia_id),first:e.primer_ingreso};
+}
+async function actualizarEstudiante(campos){
+  const {error}=await sb.from('estudiantes').update(campos).eq('dni',cur.dni);
+  if(error)throw error;
+}
 
 function planOf(u){
   const p=PLANS.find(x=>x.id===u.career.plan);if(!p)return null;
-  const groups=[...p.groups,...(p.orient?p.orient[u.career.orient].groups:[])];
+  const groups=[...p.groups,...(p.orient&&p.orient[u.career.orient]?p.orient[u.career.orient].groups:[])];
   const add=(n,h)=>({id:p.id+':'+slug(n),n,h});
   return{p,groups:groups.map(g=>({t:g.t,i:g.i.map(([n,h])=>add(n,h))})),extra:p.extra.map(([n,h])=>add(n,h))};
 }
 
 /* ---------- Vistas ---------- */
 function show(v){for(const id of['vAuth','vSetup','vDash','vList'])$('#'+id).hidden=!v.includes(id);
-  const u=me();$('#who').hidden=!u;if(u)$('#whoName').textContent=u.user||db.session;}
-function route(){const u=me();if(!u){show(['vAuth']);$('#noStore').hidden=canStore;return}
+  const u=me();$('#who').hidden=!u;if(u)$('#whoName').textContent=u.user||u.dni;}
+function route(){const u=me();if(!u){show(['vAuth']);return}
   if(!u.career){fillSetup();show(['vSetup']);return}renderDash();show(['vDash','vList']);}
 
 /* Ingreso / registro */
 let mode='login';
 function setMode(m){mode=m;$('#tLogin').setAttribute('aria-selected',m==='login');$('#tReg').setAttribute('aria-selected',m==='reg');
-  $('#aBtn').textContent=m==='login'?'Ingresar':'Crear cuenta';$('#lUser').hidden=$('#lPass').hidden=m==='login';$('#aErr').textContent=''}
+  $('#aBtn').textContent=m==='login'?'Ingresar':'Crear cuenta';$('#lUser').hidden=m==='login';
+  $('#aPass').autocomplete=m==='login'?'current-password':'new-password';$('#aErr').textContent=''}
 $('#tLogin').onclick=()=>setMode('login');$('#tReg').onclick=()=>setMode('reg');
 $('#fAuth').addEventListener('submit',async e=>{e.preventDefault();
   const err=t=>{$('#aErr').textContent=t};
-  const dni=$('#aDni').value.replace(/\D/g,'');
+  const btn=$('#aBtn'),txt=btn.textContent;
+  const dni=$('#aDni').value.replace(/\D/g,''),pass=$('#aPass').value;
   if(!/^\d{7,8}$/.test(dni))return err('Escribí un DNI válido: 7 u 8 números, sin puntos.');
-  if(mode==='reg'){
-    const name=$('#aUser').value.trim(),pass=$('#aPass').value;
-    if(!name)return err('Escribí un usuario.');
-    if(pass.length<4)return err('La contraseña tiene que tener al menos 4 caracteres.');
-    if(db.users[dni])return err('Ya existe una cuenta con ese DNI.');
-    db.users[dni]={dni,user:name,hash:await hash(dni+'|'+pass),career:null,done:[],first:true};db.session=dni}
-  else{if(!db.users[dni])return err('No hay ninguna cuenta con ese DNI. Creá una en "Crear cuenta".');db.session=dni}
-  save();$('#fAuth').reset();route();});
-$('#logout').onclick=()=>{db.session=null;save();setMode('login');route()};
+  if(pass.length<6)return err('La contraseña tiene que tener al menos 6 caracteres.');
+  btn.disabled=true;btn.textContent='Un momento…';err('');
+  try{
+    if(mode==='reg'){
+      const usuario=$('#aUser').value.trim();
+      if(!usuario)return err('Escribí un usuario.');
+      const {data,error}=await sb.auth.signUp({email:emailDe(dni),password:pass,options:{data:{usuario}}});
+      if(error){if(/registered|exists/i.test(error.message))return err('Ya existe una cuenta con ese DNI.');throw error}
+      if(!data.session)return err('No se pudo iniciar sesión después de crear la cuenta. Probá ingresar desde "Ingresar".');
+      if(data.user&&data.user.identities&&data.user.identities.length===0)return err('Ya existe una cuenta con ese DNI.');
+    }else{
+      const {error}=await sb.auth.signInWithPassword({email:emailDe(dni),password:pass});
+      if(error){if(/invalid/i.test(error.message))return err('DNI o contraseña incorrectos.');throw error}
+    }
+    await cargarEstudiante();$('#fAuth').reset();route();
+  }catch(x){err('Hubo un problema al conectar. Probá de nuevo en unos segundos.');console.error(x)}
+  finally{btn.disabled=false;btn.textContent=txt}
+});
+$('#logout').onclick=async()=>{await sb.auth.signOut();cur=null;setMode('login');route()};
 
 /* Elegir carrera */
 function opts(sel,list){sel.innerHTML=list.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('')}
@@ -263,14 +295,21 @@ function fillSub(){const p=PLANS.find(x=>x.id===$('#sCar').value);
   $('#lOri').hidden=!p.orient;if(p.orient)opts($('#sOri'),Object.entries(p.orient).map(([k,o])=>[k,o.label]));
   $('#lIdi').hidden=!p.idiomas;if(p.idiomas)opts($('#sIdi'),p.idiomas.map(i=>[i,i]));}
 $('#sUni').onchange=fillCar;$('#sCar').onchange=fillSub;
-$('#fSetup').addEventListener('submit',e=>{e.preventDefault();const p=PLANS.find(x=>x.id===$('#sCar').value);
-  me().career={plan:p.id,orient:p.orient?$('#sOri').value:null,idioma:p.idiomas?$('#sIdi').value:null};save();route();});
+$('#fSetup').addEventListener('submit',async e=>{e.preventDefault();const p=PLANS.find(x=>x.id===$('#sCar').value);
+  const career={plan:p.id,orient:p.orient?$('#sOri').value:null,idioma:p.idiomas?$('#sIdi').value:null};
+  try{await actualizarEstudiante({plan:career.plan,orientacion:career.orient,idioma:career.idioma});cur.career=career;route()}
+  catch(x){console.error(x);toast('No se pudo guardar la carrera. Probá de nuevo.')}});
+
+/* Aviso breve de errores al guardar */
+function toast(t){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.setAttribute('role','status');
+  el.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#101418;color:#fff;padding:12px 18px;border-radius:10px;font-weight:600;z-index:9;max-width:90vw';document.body.appendChild(el)}
+  el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>{el.hidden=true},4000)}
 
 /* Panel de avance */
 function item(x,done){return`<li><label class="it"><input type="checkbox" data-id="${esc(x.id)}"${done.has(x.id)?' checked':''}><span class="n">${esc(x.n)}</span>${x.h?`<span class="h">${x.h} h</span>`:''}</label></li>`}
-function renderDash(){const u=me(),P=planOf(u);if(!P){u.career=null;save();route();return}
+function renderDash(){const u=me(),P=planOf(u);if(!P){u.career=null;route();return}
   const done=new Set(u.done),p=P.p;
-  $('#dUni').textContent=p.uni+(u.career.orient?' · Orientación '+p.orient[u.career.orient].label:'')+(u.career.idioma?' · Idioma: '+u.career.idioma:'');
+  $('#dUni').textContent=p.uni+(u.career.orient&&p.orient?' · Orientación '+p.orient[u.career.orient].label:'')+(u.career.idioma?' · Idioma: '+u.career.idioma:'');
   $('#dCar').textContent=p.name;
   $('#dSrc').innerHTML=`Fuente: <a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.src)}</a>`;
   $('#dFirst').hidden=!u.first;
@@ -288,11 +327,19 @@ function stats(){const u=me(),P=planOf(u),done=new Set(u.done);
   else{$('#mHor').textContent='Sin datos de horas';$('#bHor').style.width='0'}
   P.groups.forEach((g,k)=>{const s=document.querySelector(`[data-g="${k}"]`);if(s)s.textContent=`${g.i.filter(x=>done.has(x.id)).length}/${g.i.length}`});
   const ex=P.extra;$('#xCount').textContent=`${ex.filter(x=>done.has(x.id)).length}/${ex.length}`;}
-document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;
-  const u=me(),s=new Set(u.done);e.target.checked?s.add(id):s.delete(id);u.done=[...s];save();stats();});
-$('#dFirstOk').onclick=()=>{me().first=false;save();$('#dFirst').hidden=true};
+document.addEventListener('change',async e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;
+  const u=me(),box=e.target,on=box.checked,s=new Set(u.done);
+  on?s.add(id):s.delete(id);u.done=[...s];stats(); /* se muestra al instante y se guarda en la base */
+  const r=on?await sb.from('materias_aprobadas').upsert({dni:u.dni,materia_id:id},{onConflict:'dni,materia_id',ignoreDuplicates:true})
+            :await sb.from('materias_aprobadas').delete().eq('dni',u.dni).eq('materia_id',id);
+  if(r.error){console.error(r.error);const t=new Set(u.done);on?t.delete(id):t.add(id);u.done=[...t];box.checked=!on;stats();
+    toast('No se pudo guardar el cambio. Revisá tu conexión y probá de nuevo.')}
+});
+$('#dFirstOk').onclick=async()=>{try{await actualizarEstudiante({primer_ingreso:false});me().first=false;$('#dFirst').hidden=true}
+  catch(x){console.error(x);toast('No se pudo guardar. Probá de nuevo.')}};
 
-route();
+/* Al abrir la página: si ya hay sesión, entra directo con todo cargado */
+(async()=>{try{await cargarEstudiante()}catch(x){console.error(x);cur=null}route()})();
 }
 </script>
 </body>
