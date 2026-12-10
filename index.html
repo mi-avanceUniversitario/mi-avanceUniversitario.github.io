@@ -40,7 +40,7 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;g
 <header class="top band" style="padding-block:14px">
   <div class="wrap">
     <div class="brand">Mi avance de carrera</div>
-    <div class="who" id="who" hidden><span id="whoName" class="mute"></span><button class="btn ghost" id="logout" type="button">Salir</button></div>
+    <div class="who" id="who" hidden><span id="whoName" class="mute"></span><button class="btn ghost" id="chg" type="button" hidden>Cambiar carrera</button><button class="btn ghost" id="logout" type="button">Salir</button></div>
   </div>
 </header>
 
@@ -73,12 +73,13 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;g
 <section class="band" id="vSetup" hidden>
   <form class="panel" id="fSetup">
     <h1>Elegí tu carrera</h1>
-    <p class="mute" style="margin:0">Esto se elige una sola vez. Después vas a marcar las materias que ya aprobaste.</p>
+    <p class="mute" style="margin:0">Después vas a marcar las materias que ya aprobaste. Si te equivocás, la podés cambiar cuando quieras con el botón "Cambiar carrera".</p>
     <label class="f">Universidad<select id="sUni" required></select></label>
     <label class="f">Carrera<select id="sCar" required></select></label>
     <label class="f" id="lOri" hidden>Orientación<select id="sOri"></select></label>
     <label class="f" id="lIdi" hidden>Idioma<select id="sIdi"></select></label>
-    <button class="btn">Empezar</button>
+    <button class="btn" id="sGo">Empezar</button>
+    <button class="btn ghost" id="sBack" type="button" hidden>Volver sin cambiar</button>
   </form>
 </section>
 
@@ -252,9 +253,15 @@ function planOf(u){
 
 /* ---------- Vistas ---------- */
 function show(v){for(const id of['vAuth','vSetup','vDash','vList'])$('#'+id).hidden=!v.includes(id);
-  const u=me();$('#who').hidden=!u;if(u)$('#whoName').textContent=u.user||u.dni;}
+  const u=me();$('#who').hidden=!u;if(u)$('#whoName').textContent=u.user||u.dni;
+  $('#chg').hidden=!u||!u.career||v.includes('vSetup');}
 function route(){const u=me();if(!u){show(['vAuth']);return}
-  if(!u.career){fillSetup();show(['vSetup']);return}renderDash();show(['vDash','vList']);}
+  if(!u.career){fillSetup();$('#sBack').hidden=true;$('#sGo').textContent='Empezar';show(['vSetup']);return}
+  renderDash();show(['vDash','vList']);}
+
+/* Cambiar carrera: vuelve a la pantalla de elección con la carrera actual ya seleccionada */
+$('#chg').onclick=()=>{fillSetup(me().career);$('#sBack').hidden=false;$('#sGo').textContent='Guardar carrera';show(['vSetup']);window.scrollTo(0,0)};
+$('#sBack').onclick=()=>route();
 
 /* Ingreso / registro */
 let mode='login';
@@ -289,7 +296,10 @@ $('#logout').onclick=async()=>{await sb.auth.signOut();cur=null;setMode('login')
 
 /* Elegir carrera */
 function opts(sel,list){sel.innerHTML=list.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('')}
-function fillSetup(){const unis=[...new Set(PLANS.map(p=>p.uni))];opts($('#sUni'),unis.map(u=>[u,u]));fillCar()}
+function fillSetup(c){const unis=[...new Set(PLANS.map(p=>p.uni))];opts($('#sUni'),unis.map(u=>[u,u]));
+  const p=c&&PLANS.find(x=>x.id===c.plan);
+  if(p)$('#sUni').value=p.uni;fillCar();
+  if(p){$('#sCar').value=p.id;fillSub();if(c.orient&&p.orient)$('#sOri').value=c.orient;if(c.idioma&&p.idiomas)$('#sIdi').value=c.idioma}}
 function fillCar(){opts($('#sCar'),PLANS.filter(p=>p.uni===$('#sUni').value).map(p=>[p.id,p.name]));fillSub()}
 function fillSub(){const p=PLANS.find(x=>x.id===$('#sCar').value);
   $('#lOri').hidden=!p.orient;if(p.orient)opts($('#sOri'),Object.entries(p.orient).map(([k,o])=>[k,o.label]));
