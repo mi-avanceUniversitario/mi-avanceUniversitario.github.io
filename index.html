@@ -136,6 +136,8 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;g
 .grp{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card)}
 .grp h3{font-size:16px;display:flex;justify-content:space-between;gap:10px}
 .grp h3 span{color:var(--mute);font-weight:600;white-space:nowrap}
+.all{margin-top:8px;min-height:40px;padding:0 12px;border-radius:8px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.all:hover{border-color:var(--ink)}.all:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 .grp ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:2px}
 .it{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 6px;border-radius:8px;cursor:pointer}
 .it:hover{background:var(--line)}
@@ -575,7 +577,7 @@ function renderDash(){const u=me(),P=planOf(u);if(!P){u.career=null;route();retu
   $('#dCar').textContent=p.name;
   $('#dSrc').innerHTML=`Fuente: <a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.src)}</a>`;
   $('#dFirst').hidden=!u.first;
-  $('#gList').innerHTML=P.groups.map((g,k)=>`<div class="grp"><h3>${esc(g.t)} <span data-g="${k}"></span></h3><ul>${g.i.map(x=>item(x,done)).join('')}</ul></div>`).join('');
+  $('#gList').innerHTML=P.groups.map((g,k)=>`<div class="grp"><h3>${esc(g.t)} <span data-g="${k}"></span></h3><button class="all" type="button" data-all="${k}">Marcar todas</button><ul>${g.i.map(x=>item(x,done)).join('')}</ul></div>`).join('');
   $('#xWrap').hidden=!P.extra.length;$('#xList').innerHTML=P.extra.map(x=>item(x,done)).join('');
   stats();}
 function stats(){const u=me(),P=planOf(u),done=new Set(u.done);
@@ -587,7 +589,8 @@ function stats(){const u=me(),P=planOf(u),done=new Set(u.done);
   if(P.p.hours){const th=all.reduce((s,x)=>s+(x.h||0),0),dh=ok.reduce((s,x)=>s+(x.h||0),0),ph=pct(dh,th);
     $('#mHor').textContent=`${dh} / ${th} h · ${fmt(ph)}%`;$('#bHor').style.width=ph+'%'}
   else{$('#mHor').textContent='Sin datos de horas';$('#bHor').style.width='0'}
-  P.groups.forEach((g,k)=>{const s=document.querySelector(`[data-g="${k}"]`);if(s)s.textContent=`${g.i.filter(x=>done.has(x.id)).length}/${g.i.length}`});
+  P.groups.forEach((g,k)=>{const n=g.i.filter(x=>done.has(x.id)).length,s=document.querySelector(`[data-g="${k}"]`),b=document.querySelector(`[data-all="${k}"]`);
+    if(s)s.textContent=`${n}/${g.i.length}`;if(b)b.textContent=n===g.i.length?'Desmarcar todas':'Marcar todas'});
   const ex=P.extra;$('#xCount').textContent=`${ex.filter(x=>done.has(x.id)).length}/${ex.length}`;}
 document.addEventListener('change',async e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;
   const u=me(),box=e.target,on=box.checked,s=new Set(u.done);
@@ -595,6 +598,20 @@ document.addEventListener('change',async e=>{const id=e.target.dataset&&e.target
   const r=on?await sb.from('materias_aprobadas').upsert({dni:u.dni,materia_id:id},{onConflict:'dni,materia_id',ignoreDuplicates:true})
             :await sb.from('materias_aprobadas').delete().eq('dni',u.dni).eq('materia_id',id);
   if(r.error){console.error(r.error);const t=new Set(u.done);on?t.delete(id):t.add(id);u.done=[...t];box.checked=!on;stats();
+    toast('No se pudo guardar el cambio. Revisá tu conexión y probá de nuevo.')}
+});
+/* Marcar o desmarcar todas las materias de un año / cuatrimestre de una vez */
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-all]');if(!b)return;
+  const u=me(),P=planOf(u),g=P.groups[+b.dataset.all];if(!g)return;
+  const ids=g.i.map(x=>x.id),done=new Set(u.done),marcar=!ids.every(id=>done.has(id));
+  const cambian=ids.filter(id=>marcar!==done.has(id));if(!cambian.length)return;
+  const antes=[...u.done];cambian.forEach(id=>marcar?done.add(id):done.delete(id));u.done=[...done];
+  const boxes=b.closest('.grp').querySelectorAll('input[data-id]');boxes.forEach(x=>{x.checked=done.has(x.dataset.id)});stats();
+  b.disabled=true;
+  const r=marcar?await sb.from('materias_aprobadas').upsert(cambian.map(id=>({dni:u.dni,materia_id:id})),{onConflict:'dni,materia_id',ignoreDuplicates:true})
+               :await sb.from('materias_aprobadas').delete().eq('dni',u.dni).in('materia_id',cambian);
+  b.disabled=false;
+  if(r.error){console.error(r.error);u.done=antes;const s=new Set(antes);boxes.forEach(x=>{x.checked=s.has(x.dataset.id)});stats();
     toast('No se pudo guardar el cambio. Revisá tu conexión y probá de nuevo.')}
 });
 $('#dFirstOk').onclick=async()=>{try{await actualizarEstudiante({primer_ingreso:false});me().first=false;$('#dFirst').hidden=true}
