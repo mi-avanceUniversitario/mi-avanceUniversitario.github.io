@@ -1122,6 +1122,53 @@ const UBA_T6=[
  extra:T(['Inglés · Nivel I','Inglés · Nivel II','Inglés · Nivel III'],60)},
 ];
 
+const CR=(names)=>names.map(([n,c])=>[n,Math.round(c*16)]); /* créditos FAUBA → horas (1 crédito = 16 h) */
+const UBA_T7=[
+{id:'uba-ciencia-politica',uni:'UBA',name:'Licenciatura en Ciencia Política',hours:false,src:'Plan 8558/17 · Facultad de Ciencias Sociales',url:'https://cienciapolitica.sociales.uba.ar/home/estudiantes/info-academica/plan-de-estudios-8558-17/',
+ groups:[
+ {t:'Ciclo Básico Común (CBC)',i:T(['Introducción al Pensamiento Científico','Introducción al Conocimiento de la Sociedad y el Estado','Ciencia Política','Sociología','Economía','Antropología'])},
+ {t:'Ciclo General',i:T(['Fundamentos de Ciencia Política I','Fundamentos de Ciencia Política II','Teoría Política y Social I','Teoría Política y Social II','Economía (Ciclo General)','Historia Contemporánea','Filosofía y Métodos de las Ciencias Sociales','Historia Latinoamericana','Política Latinoamericana','Teoría Sociológica','Metodología de la Investigación en Ciencia Política I','Metodología de la Investigación en Ciencia Política II','Teoría Política Contemporánea','Historia Argentina','Política Argentina','Teoría y Derecho Constitucional','Sociología Política','Filosofía','Teoría de las Relaciones Internacionales','Opinión Pública','Sistemas Políticos Comparados','Administración y Políticas Públicas'])}],
+ orient:Object.fromEntries([['rrii','Relaciones Internacionales'],['op','Opinión Pública y Análisis Político'],['eapp','Estado, Administración y Políticas Públicas'],['pl','Política Latinoamericana'],['tp','Teoría Política'],['pc','Política Comparada']].map(([k,l])=>[k,{label:l,groups:[{t:'Ciclo Orientado · '+l,i:[...N('Electiva de la orientación',2),['Taller de orientación'],...N('Seminario',2)]}]}])),
+ extra:T(['Idioma · Nivel 1','Idioma · Nivel 2','Idioma · Nivel 3'])},
+{id:'uba-tu-produccion-organica',uni:'UBA',name:'Tecnicatura Universitaria en Producción Vegetal Orgánica',hours:true,src:'Res. CS 1386/2023 · Facultad de Agronomía',url:'https://agro.uba.ar/sites/default/files/documentos/cartelera/tpvo_plan_2024.pdf',
+ groups:[
+ {t:'1.er año',i:CR([['Trabajo y Sociedad',4],['Química',6],['Biología',6],['Biomoléculas y Metabolismo Vegetal',3],['Taller de Práctica I',2],['Introducción a los Sistemas de Producción Vegetal',3],['Edafología',3],['Botánica',6]])},
+ {t:'2.º año',i:CR([['Sociología y Extensión Agrarias',3],['Adversidades Fitosanitarias',3],['Microbiología',4],['Producción Orgánica',3],['Fisiología Vegetal',3],['Agroecología',3],['Técnicas Orgánicas de Propagación',3],['Climatología',2],['Fertilidad de Suelos',2],['Principios de Ecología',2],['Taller de Práctica II',5]])},
+ {t:'3.er año',i:CR([['Producción Orgánica Hortícola',3],['Producción Orgánica Frutícola',3],['Gestión y Planificación de la Empresa',3],['Producción Orgánica de Cultivos Industriales',3],['Producción Orgánica de Granos y Forrajes',3],['Maquinaria y Herramientas',1.5],['Mercados y Comercialización',1.5],['Taller de Trabajo Final',3],['Sistemas de Riego y Drenaje',3],['Industrialización de Vegetales Orgánicos',3],['Trabajo Final',2]])},
+ {t:'Optativas',i:CR([['Optativas (2 créditos)',2]])}],
+ extra:[]},
+{id:'uba-tu-florihorticola',uni:'UBA',name:'Tecnicatura Universitaria en Producción Florihortícola',hours:true,src:'Res. CS 1597/2023 · Facultad de Agronomía',url:'https://agro.uba.ar/sites/default/files/documentos/cartelera/florihorticola-plan-2024.pdf',
+ groups:[
+ {t:'1.er año',i:CR([['Trabajo y Sociedad',4],['Biología',6],['Química',6],['Introducción a la Florihorticultura',2],['Climatología',2],['Edafología',3],['Biomoléculas y Metabolismo Vegetal',3],['Botánica',6]])},
+ {t:'2.º año',i:CR([['Fisiología Vegetal',3],['Adversidades Fitosanitarias',3],['Sustratos, Agua y Mejoradores de Suelo',4],['Propagación de Plantas',4],['Instalaciones y Equipamiento para Cultivos Intensivos',4],['Riego Aplicado a la Florihorticultura',4],['Gestión y Planificación de la Empresa',3],['Manejo y Control de Adversidades',2]])},
+ {t:'3.er año',i:CR([['Producción de Hortalizas Otoño-Invernales',4],['Taller de Producción de Especies Florícolas',6],['Producción de Árboles y Arbustos',2],['Producción de Hortalizas Primavero-Estivales',4],['Producción de Especies Florícolas',6],['Poscosecha y Posproducción',3]])},
+ {t:'Optativas',i:CR([['Optativas (4 créditos)',4]])}],
+ extra:CR([['Práctica Preprofesional',2]])},
+{id:'uba-tu-jardineria',uni:'UBA',name:'Tecnicatura Universitaria en Jardinería',hours:true,src:'Res. CS 1387/2023 · Facultad de Agronomía',url:'https://agro.uba.ar/sites/default/files/documentos/cartelera/jardi_plan_2024.pdf',
+ groups:[
+ {t:'1.er año',i:CR([['Trabajo y Sociedad',4],['Química',6],['Biología',6],['Introducción a la Jardinería',2.5],['Edafología',3],['Botánica',6],['Biomoléculas y Metabolismo Vegetal',3]])},
+ {t:'2.º año',i:CR([['Dibujo Aplicado',3],['Adversidades Fitosanitarias',3],['Tecnología de Sustratos',3],['Propagación en Jardinería',3],['Fisiología Vegetal',3],['Construcciones para Espacios Verdes',3],['Jardinería Invernal',5],['Jardinería Estival',5],['Climatología',2],['Topografía',2.5]])},
+ {t:'3.er año',i:CR([['Diseño de Jardines I',3],['Diseño de Jardines II',3],['Arbolado Urbano',3],['Riego Aplicado a la Jardinería',3],['Implantación y Mantenimiento del Césped',3],['Jardinería Aplicada',3.5],['Manejo de Jardines',5]])},
+ {t:'Optativas',i:CR([['Optativas (4 créditos)',4]])}],
+ extra:[]},
+{id:'uba-tu-turismo-rural',uni:'UBA',name:'Tecnicatura Universitaria en Turismo Rural',hours:true,src:'Res. CS 1098/2023 · Facultad de Agronomía',url:'https://agro.uba.ar/sites/default/files/documentos/cartelera/turismo_rural_plan_2024.pdf',
+ groups:[
+ {t:'1.er año',i:CR([['Trabajo y Sociedad',4],['Introducción al Turismo',3],['Introducción al Pensamiento Científico',4],['Economía',4],['Planificación Territorial',3],['Turismo y Ambiente',3],['Comercialización',3],['Taller I',3],['Informática Aplicada al Turismo Rural',2]])},
+ {t:'2.º año',i:CR([['Políticas de Turismo y Desarrollo Rural',3],['Dinámica de la Comunicación',3],['Ecoturismo',3],['Planeamiento Estratégico en Empresas de Turismo Rural',3],['Folklore, Turismo e Industria Cultural',3],['Sistemas Productivos Agropecuarios',3],['Gastronomía',3],['Hospitalidad',3]])},
+ {t:'3.er año',i:CR([['Ética y Deontología Profesional',3],['Rutas, Circuitos y Destinos Turísticos',3],['Diseño de Productos Turísticos Rurales',3],['Legislación Turística y Seguros',3],['Marketing Digital aplicado al Turismo Rural',3]])},
+ {t:'Optativas',i:CR([['Optativas (6 créditos)',6]])}],
+ extra:CR([['Inglés I',3],['Inglés II',3],['Taller de Práctica Profesionalizante',8]])},
+{id:'uba-tu-medicina-nuclear',uni:'UBA',name:'Tecnicatura Universitaria en Medicina Nuclear',hours:true,src:'Plan 2022 (RESCS-2022-1631) · Facultad de Farmacia y Bioquímica',url:'https://www.ffyb.uba.ar/wp-content/uploads/2022/12/Nuevo-Plan-de-Estudios-2022-TUMN-.pdf',
+ groups:[
+ {t:'1.er cuatrimestre',i:[['Trabajo y Sociedad',64],['Biología e Introducción a la Biología Celular',96],['Química',96]]},
+ {t:'2.º cuatrimestre',i:[['Matemática',42],['Física Aplicada',49],['Radiofísica',42],['Anatomía',70],['Comunicación',28]]},
+ {t:'3.er cuatrimestre',i:[['Instrumentación en Medicina Nuclear',42],['Dosimetría y Protección Radiológica I',42],['Laboratorio de Fuentes Abiertas',35],['Dosimetría y Protección Radiológica II',42],['Fisiología',56],['Bioestadística',42]]},
+ {t:'4.º cuatrimestre',i:[['Radiofarmacia y Radiofarmacología',84],['Instrumentación y Procedimientos Tecnológicos',70],['Fisiopatología',70]]},
+ {t:'5.º cuatrimestre',i:[['Primeros Auxilios',28],['Organización y Gestión en el Ámbito Laboral',42],['Procedimientos en Medicina Nuclear I (SPECT)',112],['Elementos de Salud Pública',42]]},
+ {t:'6.º cuatrimestre',i:[['Procedimientos en Medicina Nuclear II (PET y Terapia)',84]]}],
+ extra:[['Inglés',56],['Práctica Social Educativa',42],['Práctica Profesional',430]]},
+];
+
 const PLANS=[
 {id:'uade-ing-inf',uni:'UADE',name:'Ingeniería en Informática',hours:false,
  src:'Plan publicado por UADE',url:'https://www.uade.edu.ar/facultad-de-ingenieria-y-ciencias-exactas/ingenieria-en-informatica/plan-de-estudios/',
@@ -1176,7 +1223,7 @@ const PLANS=[
 ...UADE_MAS,
 ...UBA_MAS,
 ...UADE_T3,
-...UBA_T3, ...UADE_T4, ...UBA_T4, ...UADE_T5, ...UBA_T6
+...UBA_T3, ...UADE_T4, ...UBA_T4, ...UADE_T5, ...UBA_T6, ...UBA_T7
 ];
 
 /* ---------- Supabase ---------- */
